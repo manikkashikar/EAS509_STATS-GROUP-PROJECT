@@ -36,7 +36,7 @@ CONFIG <- list(
   cost_ratio           = 2.5,
   cost_ratios          = c(r_half = 1.25, r = 2.5, r_double = 5),
 
-  # Primary selection metric (predeclared 2026-12-03, before the selection run):
+  # Primary selection metric (predeclared before the selection run):
   # MAE in AUD millions at horizon 1, the lead the planner acts on.
   selection_metric = "MAE_h1",
 

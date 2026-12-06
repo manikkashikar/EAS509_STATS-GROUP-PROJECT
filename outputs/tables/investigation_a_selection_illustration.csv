@@ -1,0 +1,4 @@
+"block","model","horizon","n","mean_signed_error","nw_se","t_stat","raw_p","ci95_low","ci95_high","holm_p","direction","statistically_established","practically_important","conclusion","delta"
+"selection (illustration only)","arima_logdiff",1,34,5.51687606400108,2.68891165360244,2.05171339735536,0.0482021561096015,0.0462441712571255,10.987507956745,0.0539930349353374,"underforecast",FALSE,TRUE,"large estimate, not established: monitor",4
+"selection (illustration only)","arima_logdiff",2,34,7.99208297110684,3.45280942232645,2.31466090176558,0.0269965174676687,0.967289382206463,15.0168765600072,0.0539930349353374,"underforecast",FALSE,TRUE,"large estimate, not established: monitor",4
+"selection (illustration only)","arima_logdiff",3,34,9.80145585190957,3.87668252374101,2.52831017032861,0.0164271097528771,1.91428595400397,17.6886257498152,0.0492813292586313,"underforecast",TRUE,TRUE,"meaningful bias",4

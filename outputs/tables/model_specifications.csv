@@ -1,0 +1,9 @@
+"model","fitted_spec","n_origins"
+"arima_logdiff","ARIMA(0,1,1)(0,0,2)[12]",1
+"arima_logdiff","ARIMA(0,1,2)(0,0,2)[12]",4
+"arima_logdiff","ARIMA(0,1,3)(0,0,2)[12]",8
+"arima_logdiff","ARIMA(2,1,0)(0,0,2)[12]",13
+"arima_logdiff","ARIMA(2,1,0)(2,0,1)[12]",2
+"arima_logdiff","ARIMA(5,0,1)(2,0,1)[12] with constant",6
+"ets_logdiff","ETS(A,N,N)",34
+"seasonal_naive","SNAIVE(12)",34

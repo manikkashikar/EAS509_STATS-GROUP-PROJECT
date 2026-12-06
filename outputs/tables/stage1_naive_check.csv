@@ -1,0 +1,4 @@
+"origin","target_month","horizon","forecast","actual","signed_error","absolute_error","threshold","shortfall"
+"2009-12","2010-01",1,360.8,317.2,-43.6,43.6,368.016,TRUE
+"2009-12","2010-02",2,280.3,244.7,-35.6,35.6,285.906,TRUE
+"2009-12","2010-03",3,333.3,301.4,-31.9,31.9,339.966,TRUE

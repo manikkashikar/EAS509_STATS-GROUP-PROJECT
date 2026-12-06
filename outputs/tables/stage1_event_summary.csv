@@ -1,0 +1,6 @@
+"source","from","to","events","eligible","event_rate"
+"Stage 1 training","1983-04","1989-12",17,81,0.2099
+"Stage 1 training","1990-01","1999-12",51,120,0.425
+"Stage 1 training","2000-01","2010-12",52,132,0.3939
+"Stage 1 training","1983-04","2010-12",120,333,0.3604
+"Stage 2 initial training","1983-04","2011-06",123,339,0.3628

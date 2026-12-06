@@ -2,7 +2,7 @@
 
 ## Stage 1 decisions (inherited)
 
-The repository did not contain a Stage 1 `decision_log.md`; the only Stage 1 file is `MSA_Stage1.pdf`. The inherited decisions below are taken from that report (submitted by Nov 24, 2026). We do not assign them new dates.
+Stage 1 did not have a separate decision log. The decisions below are taken from our Stage 1 report (`MSA_Stage1.pdf`).
 
 - Threshold and costs: shortfall if turnover < 1.02 × same month last year; miss AUD 150,000, false alarm AUD 60,000, r = 2.5. (Report sections 2-3.)
 - Split: preliminary split training Apr 1982 - Dec 2010, selection 2011-2013, calibration 2014-2015, test 2016-2018. Replaced in Stage 2, see below. (Section 4.)
@@ -12,8 +12,6 @@ The repository did not contain a Stage 1 `decision_log.md`; the only Stage 1 fil
 ## Stage 2 decisions
 
 ### Use the assignment's Stage 2 study dates
-
-Date: 2026-12-03
 
 Decision: Training Apr 1982 - Jun 2011, selection Jul 2011 - Jun 2014, calibration Jul 2014 - Jun 2017, final Jul 2017 - Dec 2018.
 
@@ -27,7 +25,7 @@ What would change our mind: nothing; the dates are fixed by the assignment.
 
 ### Three candidate models, all on the same origins
 
-Date: 2026-12-03 (before the selection run)
+Timing: before the selection run.
 
 Decision: seasonal naive; ARIMA on z(t) = log y(t) − log y(t − 12) via `auto.arima` (d ≤ 1, D = 0, P, Q ≤ 2, AICc); ETS on z(t) with additive components only.
 
@@ -41,7 +39,7 @@ What would change our mind: a fitting failure at some origin, or a diagnostic sh
 
 ### Seasonal log difference and point-forecast convention
 
-Date: 2026-12-03 (before the selection run)
+Timing: before the selection run.
 
 Decision: forecast z, convert with y(o + h − 12) × exp(ẑ). This is the conditional median of turnover. Intervals are converted the same way.
 
@@ -55,7 +53,7 @@ What would change our mind: a requirement to report mean forecasts.
 
 ### Primary MAE convention
 
-Date: 2026-12-03 (fixed in `R/config.R` before the selection run)
+Timing: fixed in `R/config.R` before the selection run.
 
 Decision: challenger = lowest MAE at h = 1 on selection data.
 
@@ -69,7 +67,7 @@ What would change our mind: a planner who also acted at longer leads.
 
 ### Expanding-window update
 
-Date: 2026-12-03 (before the selection run)
+Timing: before the selection run.
 
 Decision: refit every model at every origin on all data from Apr 1982 to the origin; re-select ARIMA orders and ETS components each time.
 
@@ -83,7 +81,7 @@ What would change our mind: evidence that old data hurt recent forecasts (a roll
 
 ### Selected challenger
 
-Date: 2026-12-03 (after the selection run)
+Timing: after the selection run.
 
 Decision: ARIMA on seasonal log growth.
 
@@ -97,7 +95,7 @@ What would change our mind: nothing in Stage 2; the choice is frozen.
 
 ### Investigation A hypotheses
 
-Date: 2026-12-03 (after challenger selection; before any calibration forecast)
+Timing: after challenger selection, before any calibration forecast.
 
 Decision: three two-sided hypotheses, mean signed error (actual − forecast) = 0 at h = 1, 2, 3, familywise alpha 0.05, Holm.
 
@@ -111,7 +109,7 @@ What would change our mind: nothing after registration.
 
 ### Practical bias threshold
 
-Date: 2026-12-03 (approved by Manik Kashikar before any calibration forecast; Sankeerth and Anvesh to confirm in the registration file)
+Timing: before any calibration forecast; approved by all three members in the registration.
 
 Decision: delta = 4.0 AUD million.
 
@@ -125,7 +123,7 @@ What would change our mind: nothing after registration.
 
 ### Newey-West lag
 
-Date: 2026-12-03 (drafted; confirmed by the team in the registration)
+Timing: before any calibration forecast; approved by all three members in the registration.
 
 Decision: lag 2 origins, no prewhitening, finite-sample adjustment, t with n − 1 df.
 
@@ -139,7 +137,7 @@ What would change our mind: nothing after registration.
 
 ### Interval method for the bound policies
 
-Date: 2026-12-03 (before the calibration replay)
+Timing: before the calibration replay.
 
 Decision: model-based 90% lower endpoint for both finalists in both replays.
 
@@ -153,7 +151,7 @@ What would change our mind: nothing for Stage 2/3.
 
 ### Policy tie-breaking
 
-Date: 2026-12-03 (before the calibration replay; team to confirm)
+Timing: before the calibration replay; approved by all three members (issue #7).
 
 Decision: lowest cost at r = 2.5, then fewer misses, then simpler policy (always flag, never flag, seasonal naive point, seasonal naive lower, challenger point, challenger lower).
 
@@ -167,21 +165,21 @@ What would change our mind: nothing after the replay.
 
 ### Selected operational policy
 
-Date: (to be filled from the calibration run)
+Timing: from the calibration run, after the registration commit (4507b39).
 
-Decision:
+Decision: Challenger / point. Flag a month when the ARIMA one-month-ahead point forecast falls below 1.02 × the same month last year. Over N = 34 calibration decisions with E = 11 shortfalls it had 6 misses and 2 false alarms, cost 17.0 at r = 2.5 (AUD 1,020,000).
 
-Alternative considered:
+Alternative considered: never flag (11 misses, cost 27.5 at r = 2.5) and always flag, which is identical to both seasonal naive policies and the challenger lower-bound policy (23 false alarms, cost 23.0 at r = 2.5).
 
-Evidence: `outputs/tables/calibration_policy_costs.csv`
+Evidence: `outputs/tables/calibration_policy_costs.csv`, `outputs/tables/selected_policy.csv`, `outputs/figures/policy_cost_comparison.png`
 
-Reason: predeclared rule above.
+Reason: predeclared rule above. Challenger / point has the lowest cost at r = 2.5 with no tie; it is also lowest at r = 1.25 (9.5).
 
-What would change our mind:
+What would change our mind: the cost ratio. At r = 5, always flag (23.0) beats challenger / point (32.0), so if a missed shortfall cost more than 3.5 times a false alarm the choice would change. The policy is frozen for Stage 3; any change is reported as a proposal, not applied.
 
 ### Final protocol approval
 
-Date: (date of the `freeze` commit)
+Timing: at the `freeze` tag.
 
 Decision: approve `protocol.md` and tag `freeze`.
 

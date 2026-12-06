@@ -1,0 +1,25 @@
+"check","value","pass"
+"series_id_unique","A3349399C",TRUE
+"series_id_matches","TRUE",TRUE
+"n_months_full_calendar","441",TRUE
+"no_duplicate_months","TRUE",TRUE
+"no_missing_months","TRUE",TRUE
+"first_month","1982-04",TRUE
+"last_month","2018-12",TRUE
+"state","New South Wales",TRUE
+"industry","Clothing retailing",TRUE
+"units","Millions of AUD",TRUE
+"frequency","monthly (12)",TRUE
+"development_cutoff","2014-06",TRUE
+"development_months","387",TRUE
+"development_missing_turnover","0",TRUE
+"development_min_turnover_positive","72.9",TRUE
+"at_least_150_development_obs","TRUE",TRUE
+"months_training","351",TRUE
+"months_selection","36",TRUE
+"months_calibration","36",TRUE
+"months_final","18",TRUE
+"block_months_sum_441","TRUE",TRUE
+"eligible_origins_selection","34",TRUE
+"eligible_origins_calibration","34",TRUE
+"eligible_origins_final","16",TRUE

@@ -1,0 +1,2 @@
+"rule","challenger","label","finalist_1","finalist_2"
+"lowest selection MAE at h = 1 among non-benchmark models","arima_logdiff","ARIMA on seasonal log growth","seasonal_naive","arima_logdiff"

@@ -1,0 +1,3 @@
+"model","fit_origin","residual_n","lag","fitdf","statistic","p_value"
+"arima_logdiff","2014-03",372,12,10,2.31785212242193,0.313823026695599
+"arima_logdiff","2014-03",372,24,10,12.8287375093158,0.54005122755819

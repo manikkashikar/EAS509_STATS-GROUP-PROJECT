@@ -1,4 +1,4 @@
-# One fully dated selection-period decision trace (h = 1), for the video and
+# One fully dated selection-period decision trace (h = 1) for
 # the documentation. Uses selection data only.
 
 dated_decision_trace <- function(scored, challenger, origin = "2012-03") {

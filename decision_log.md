@@ -183,4 +183,4 @@ Timing: at the `freeze` tag.
 
 Decision: approve `protocol.md` and tag `freeze`.
 
-Evidence: `outputs/tables/test_results.csv`, `docs/rubric_checklist.md`.
+Evidence: `outputs/tables/test_results.csv`.

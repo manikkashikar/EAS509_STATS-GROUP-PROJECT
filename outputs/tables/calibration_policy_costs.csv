@@ -1,0 +1,7 @@
+"policy","N","E","flags","misses","false_alarms","true_positives","true_negatives","cost_r_1.25","cost_r_2.50","cost_r_5.00","cost_aud_at_r","miss_rate","false_alarm_rate"
+"Seasonal naive / point",34,11,34,0,23,11,0,23,23,23,1380000,0,1
+"Seasonal naive / lower",34,11,34,0,23,11,0,23,23,23,1380000,0,1
+"Challenger / point",34,11,7,6,2,5,21,9.5,17,32,1020000,0.545454545454545,0.0869565217391304
+"Challenger / lower",34,11,34,0,23,11,0,23,23,23,1380000,0,1
+"Always flag",34,11,34,0,23,11,0,23,23,23,1380000,0,1
+"Never flag",34,11,0,11,0,0,23,13.75,27.5,55,1650000,1,0

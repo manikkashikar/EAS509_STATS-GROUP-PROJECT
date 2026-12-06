@@ -72,7 +72,7 @@ check_registration_committed <- function(file = REGISTRATION_FILE) {
     identical(suppressWarnings(system2("git", c("rev-parse", "--is-inside-work-tree"),
                                        stdout = TRUE, stderr = FALSE)), "true")
   if (!git_ok) return(list(committed = FALSE, detail = "not inside a git repository"))
-  log <- suppressWarnings(system2("git", c("log", "-n", "1", "--format=%H %cI", "--", file),
+  log <- suppressWarnings(system2("git", c("log", "-n", "1", "--format=%H%x20%cI", "--", file),
                                   stdout = TRUE, stderr = FALSE))
   if (!length(log) || !nzchar(log[1])) return(list(committed = FALSE, detail = "no commit contains the file"))
   dirty <- suppressWarnings(system2("git", c("status", "--porcelain", "--", file),

@@ -1,4 +1,4 @@
-``# Stage 1 continuity: event counts, annual profiles, PCA and the
+# Stage 1 continuity: event counts, annual profiles, PCA and the
 # block-removal stability check. Uses Apr 1982 - Dec 2010 only, exactly as in
 # the submitted Stage 1.
 

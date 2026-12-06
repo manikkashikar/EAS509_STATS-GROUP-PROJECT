@@ -1,6 +1,6 @@
 # Stage 2 rubric checklist
 
-Status as of 2026-12-06, after the registration commit (4507b39) and the calibration run. Grades are decided by the instructor; this list only points to evidence.
+Status after the registration commit (4507b39) and the calibration run. Grades are decided by the instructor; this list only points to evidence.
 
 ## A. Forecast methodology (20)
 
@@ -32,24 +32,16 @@ Status as of 2026-12-06, after the registration commit (4507b39) and the calibra
 | Seasonal naive duplicate rows kept | Implemented, tested | tests | |
 | Policy selected with predeclared tie-break | Complete | `selected_policy.csv`; protocol section 7 | Record in decision log (Manik, cycle 3) |
 | Complete `protocol.md` | Complete, awaiting approvals | `protocol.md` sections 6-7 | Three approvals in section 9 |
-| Commit tagged `freeze` | Not done | | Tag after approval, by Dec 7 11:59 p.m. |
+| Commit tagged `freeze` | Not done | | Tag after the three approvals |
 
-## C. Team video (12)
-
-| Requirement | Status | Evidence / file | Remaining action |
-|---|---|---|---|
-| Script with dated decision, model comparison, structure check, feasibility count, open question | Complete | `docs/stage2_video_script.md` | |
-| Each member explains a teammate's choice | Complete in script | script | Record |
-| 6-8 minutes, permitted host, link opens | Not verified | | Record/upload; note submission status in the script file |
-
-## D. Investigation A (design, graded in Stage 3)
+## C. Investigation A (design, graded in Stage 3)
 
 | Requirement | Status | Evidence / file | Remaining action |
 |---|---|---|---|
 | Challenger from selection only; three hypotheses; signed error; units | Complete | `investigation_a_registration.md` | |
 | Familywise alpha, Holm, delta = 4.0, NW lag 2 | Complete (approved by all three, issue #7) | registration file | |
 | 34 expected errors per horizon (≥ 30) | Complete | `investigation_feasibility.csv` | |
-| Registration committed before calibration errors | Complete | commit 4507b39 (2026-12-06 16:58 ET), merged in PR #8 before the calibration run | |
+| Registration committed before calibration errors | Complete | commit 4507b39, merged in PR #8 before the calibration run | |
 | Planned table/figure, limitations, consequence | Complete | registration sections 18-22 | |
 | No final-period analysis | Complete | guard; no final phase | |
 

@@ -4,7 +4,7 @@ Team MSA (Manik Kashikar, Sankeerth Reddy Eadara, Anvesh Sadam), EAS 509 Statist
 
 A merchandise planner at a NSW clothing chain forecasts statewide clothing turnover for the next three months at every month close and acts on the one-month-ahead forecast: if it falls below 1.02 times the same month last year, the planner cuts next month's open-to-buy budget by 10% and brings a promotion forward. Statewide turnover is used as a planning signal for the chain; it is not the chain's own sales. Stage 2 compares three forecasting models, builds two kinds of 90% interval for two finalists, replays six warning policies on calibration dates, and registers Investigation A (which horizons show meaningful bias?).
 
-Key files: [`protocol.md`](protocol.md) (frozen protocol), [`investigation_a_registration.md`](investigation_a_registration.md), [`decision_log.md`](decision_log.md), [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), [`docs/rubric_checklist.md`](docs/rubric_checklist.md), [`docs/stage2_video_script.md`](docs/stage2_video_script.md).
+Key files: [`protocol.md`](protocol.md) (frozen protocol), [`investigation_a_registration.md`](investigation_a_registration.md), [`decision_log.md`](decision_log.md), [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), [`docs/rubric_checklist.md`](docs/rubric_checklist.md).
 
 ## Stage 1 continuity
 
@@ -123,7 +123,7 @@ R/            config, data guard, Stage 1 structure, models, rolling origin, met
               diagnostics, registration, empirical intervals, replay, Investigation A
 tests/        data and baseline, forecast models, intervals/policies/Investigation A
 outputs/      tables/*.csv and figures/*.png written by run_stage2.R
-docs/         methodology notes, video script, rubric checklist
+docs/         methodology notes, rubric checklist
 ```
 
 ## Limitations

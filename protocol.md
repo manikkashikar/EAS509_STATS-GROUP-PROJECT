@@ -4,9 +4,9 @@ Project: Forecasting NSW clothing turnover for a shortfall decision (EAS 509 Pro
 Team: MSA (Manik Kashikar, Sankeerth Reddy Eadara, Anvesh Sadam)
 Course: EAS 509 Statistical Learning and Data Mining II, Fall 2026
 Protocol version: 1.0
-Freeze date: the date of the commit tagged `freeze` (due Mon Dec 7, 2026, 11:59 p.m.)
+Freeze date: 2026-12-06 (commit tagged `freeze`)
 
-Everything below is fixed for Stage 3. Section 7 is filled from `outputs/protocol_numbers.md` after the calibration run and before tagging.
+Everything below is fixed for Stage 3.
 
 ## 1. Data and information rules
 
@@ -17,6 +17,7 @@ Everything below is fixed for Stage 3. Section 7 is filled from `outputs/protoco
 - Eligibility: an origin counts only if all three targets (o + 1, o + 2, o + 3) fall inside the block; the first origin is the month before the block starts.
 - Origins: selection 34 (Jun 2011 - Mar 2014), calibration 34 (Jun 2014 - Mar 2017), final 16 (Jun 2017 - Sep 2018).
 - Horizons: 1, 2, 3 months. Action lead: 1 month. Final replay: 16 decisions.
+- Split change from Stage 1: the Stage 1 report used a preliminary split (training to Dec 2010, selection 2011-2013, calibration 2014-2015). Stage 2 uses the assignment's dates above instead; the 24-month calibration block would give only 22 origins, fewer than the 30 Investigation A needs. No turnover after Dec 2010 was used in Stage 1, and no model was fitted on the old split (see `decision_log.md`).
 
 ## 2. Business decision
 
@@ -34,7 +35,7 @@ Everything below is fixed for Stage 3. Section 7 is filled from `outputs/protoco
 - Reconstruction: Forecast(o + h) = Turnover(o + h − 12) × exp(ẑ(o + h)); this is the conditional median. Interval endpoints are converted the same way.
 - Update rule: expanding window from Apr 1982; at every origin the order is re-selected and the model refitted on months ≤ o.
 - Fitting failures: a failure stops the run with the model and origin named; no origin is silently skipped. None occurred in selection.
-- Software: R 4.3.3, forecast 8.21.1, sandwich 3.1-0, lmtest 0.9-40. Code: `R/03_seasonal_naive.R`, `R/05_challenger_models.R`, `R/06_rolling_origin.R`.
+- Software: R 4.6.1, forecast 9.0.2, sandwich 3.1-3, lmtest 0.9-40 (full session in `outputs/sessionInfo.txt`). Code: `R/03_seasonal_naive.R`, `R/05_challenger_models.R`, `R/06_rolling_origin.R`.
 
 ## 4. Prediction intervals
 
@@ -110,6 +111,4 @@ Registration commit: 4507b39d8900200294511037fc97e2e6aae9790a 2026-12-06T16:58:1
 
 ## 9. Team approval
 
-- [ ] Manik Kashikar
-- [ ] Sankeerth Reddy Eadara
-- [ ] Anvesh Sadam
+This protocol was reviewed and approved by all three team members (Manik Kashikar, Sankeerth Reddy Eadara, Anvesh Sadam) through GitHub pull request reviews before the `freeze` tag.

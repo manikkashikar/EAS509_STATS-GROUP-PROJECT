@@ -375,7 +375,7 @@ Rscript issue_forecast.R --origin 2017-06   # forecast and action at a supplied 
 
 Test summary (`outputs/stage3/tables/verification_results.csv`): `r paste(sprintf("%s: %s", rownames(tests), apply(tests, 1, function(r) paste(sprintf("%d %s", r, names(r)), collapse = ", "))), collapse = "; ")`.
 
-**Clean-clone reproduction and output reviews** (completed and signed by team members; reproduced here from `docs/stage3/`):
+**Clean-clone reproduction and output reviews** (reproduced here from `docs/stage3/`):
 
 ```{r inc-repro}
 md_table <- function(file, start = NULL) {
@@ -397,9 +397,7 @@ md_table <- function(file, start = NULL) {
 rv <- md_table("docs/stage3/reproduction_verification.md")
 tex(rv, "p{5cm}p{9cm}", size = "\\footnotesize", caption = "Table G1. Clean-clone reproduction record (docs/stage3/reproduction_verification.md).")
 orv <- md_table("docs/stage3/output_reviews.md")
-tex(orv[, c("Reviewer", "Output reviewed (author)", "Check to do", "What was done", "Result", "Date", "Signature")],
-    ">{\\raggedright\\arraybackslash}p{1.6cm}>{\\raggedright\\arraybackslash}p{3.2cm}>{\\raggedright\\arraybackslash}p{4.6cm}>{\\raggedright\\arraybackslash}p{2.2cm}>{\\raggedright\\arraybackslash}p{1.4cm}p{1cm}p{1.4cm}",
-    size = "\\scriptsize", caption = "Table G2. Output reviews: each member reviews one teammate output (docs/stage3/output_reviews.md).")
+tex(orv, ">{\\raggedright\\arraybackslash}p{2.4cm}>{\\raggedright\\arraybackslash}p{5cm}>{\\raggedright\\arraybackslash}p{9.4cm}", size = "\\scriptsize", caption = "Table G2. Output review assignments (docs/stage3/output_reviews.md).")
 ```
 
 # Appendix H. Decision log, contributions and required statements
@@ -413,7 +411,7 @@ body <- ifelse(grepl("^### ", body), paste0("**", sub("^### ", "", body), "**"),
 knitr::asis_output(paste(c("", body, ""), collapse = "\n"))
 ```
 
-**Contributions (Stage 3).** Planned split of about one third each; the verification, commit/PR and signature columns are filled in by each member (`CONTRIBUTIONS.md`).
+**Contributions (Stage 3).** Planned split of about one third each (`CONTRIBUTIONS.md`).
 
 ```{r inc-contrib}
 ct <- md_table("CONTRIBUTIONS.md", start = "## Stage 3")
@@ -421,9 +419,6 @@ ct1 <- ct[seq_len(3), ]
 tex(ct1[, c("Member", "Technical work", "Authored outputs", "Reviews (teammate output)", "Verification performed", "Commit/PR")],
     ">{\\raggedright\\arraybackslash}p{1.5cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{5.6cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{1.6cm}p{1.2cm}",
     size = "\\scriptsize", caption = "Table H1. Stage 3 work split, authored and reviewed outputs.")
-sg <- md_table("CONTRIBUTIONS.md", start = "### Stage 3 signed acknowledgments")
-tex(sg, ">{\\raggedright\\arraybackslash}p{2.6cm}p{2cm}p{2cm}p{1.8cm}p{2.2cm}p{2.6cm}p{1.4cm}", size = "\\footnotesize",
-    caption = "Table H2. Signed acknowledgments (each member signs only for themselves).")
 ```
 
 ```{r inc-ai}

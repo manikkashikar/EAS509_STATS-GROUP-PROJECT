@@ -184,3 +184,79 @@ Timing: at the `freeze` tag.
 Decision: approve `protocol.md` and tag `freeze`.
 
 Evidence: `outputs/tables/test_results.csv`.
+
+## Stage 3 decisions
+
+These entries were drafted on 2026-12-10, after the `freeze` tag was verified. Each one is to be confirmed by all three members in the Stage 3 pull request review; the review is the record of approval.
+
+### Preserve the frozen forecasting procedure
+
+Date: 2026-12-10 (before the final block was opened)
+
+Decision: score the final block with exactly the frozen finalists (seasonal naive; ARIMA on seasonal log growth with the frozen `auto.arima` search), the expanding window from Apr 1982, a refit at each of the 16 origins, and the conditional-median reconstruction. The Stage 2 code in `R/` is unchanged; Stage 3 only adds a loader that can read to Dec 2018 (`R/stage3/01_final_data.R`) and drops every month after each origin before fitting.
+
+Alternative considered: re-select among the three Stage 2 candidates on final data, or add a bias-adjusted mean forecast.
+
+Evidence: `protocol.md` sections 3-5 at the `freeze` tag (commit 1f6d517); `Rscript run_stage3.R preflight` passed 67 of 67 checks, including byte-identical Stage 2 code, data and frozen outputs. Before opening the final block we recomputed all 204 frozen calibration forecasts in the Stage 3 environment (R 4.3.3, forecast 9.0.2): every fitted ARIMA order matched and the largest difference was below 0.00001 AUD million.
+
+Reason for the decision: the final block is only a fair test of what was frozen if nothing is chosen after seeing it.
+
+What would change our mind: a genuine software defect in the frozen code. None was found; had one been found it would have been corrected in a new commit and explained here, not used to tune the model.
+
+### Keep the frozen empirical radii and judge intervals by coverage, width and Winkler score
+
+Date: 2026-12-10 (before the final block was opened)
+
+Decision: build empirical 90% intervals as point ± q with the six radii committed at the freeze (`empirical_radii.csv` in `outputs/tables/`, full precision; they round to the protocol values 34.04, 32.86, 31.80 and 52.40). Score all four finalist-interval combinations on covered/total, mean width and mean Winkler score (alpha = 0.10, penalty 20 per AUD million outside).
+
+Alternative considered: recalibrate the radii with final errors, or compare intervals on coverage alone.
+
+Evidence: protocol section 4. Coverage alone rewards very wide intervals; width alone rewards intervals that miss. The Winkler score combines both. No actual fell within 1.6 AUD million of any bound, so rounding the radii to two decimals would not change any coverage count.
+
+Reason for the decision: recalibrating on the evaluation outcomes would make the final coverage in-sample.
+
+What would change our mind: nothing for Stage 3. Updating the radii with newer errors is a proposal for future operation, to be checked on data after Dec 2018.
+
+### Complete Investigation A exactly as registered
+
+Date: 2026-12-10
+
+Decision: run the three registered two-sided tests on the 34 calibration errors per horizon (Newey-West lag 2, no prewhitening, finite-sample adjustment, t with 33 df, Holm at familywise 0.05, delta 4.0) and describe the 16 final errors per horizon without p-values.
+
+Alternative considered: test the final errors as well, or pool calibration and final errors (50 per horizon) to gain power.
+
+Evidence: registration commit 4507b39 (sections 13-16 and "Stage 3 procedure"): fewer than 30 errors per hypothesis are described, not tested. Pooling would mix the registered sample with a sample chosen afterwards.
+
+Reason for the decision: the registration fixed the sample, test and threshold before calibration errors were seen; following it is what makes the p-values meaningful.
+
+What would change our mind: nothing after registration. A larger post-2018 sample could support a new, separately registered test.
+
+### Operational recommendation and review trigger
+
+Date: 2026-12-10 (trigger written before the final block was opened; recommendation written after the final results)
+
+Decision: do not present the ARIMA point rule as a proven saving. Keep it running only as a monitored rule, and start the review now, because the proposed trigger (`docs/stage3/review_trigger.md`) is met on the final data.
+
+Alternative considered: switch to always flag (cheapest at r = 2.5 and r = 5 on the final block), or switch to never flag (cheapest at r = 1.25).
+
+Evidence: final replay, N = 16, E = 5. Challenger / point: 3 misses, 4 false alarms, cost 11.5 at r = 2.5 (AUD 690,000). Always flag: 11 false alarms, cost 11.0 (AUD 660,000). The frozen rule was 0.5 units (AUD 30,000, 4.5%) more expensive; in calibration it had been 6.0 units cheaper (17.0 vs 23.0). It beats always flag only if a miss costs less than 7/3 ≈ 2.33 false alarms. Applied to rolling 12-decision windows of the final block, the cost part of the trigger is first met in the window ending Sep 2018 (10.5 vs 7.0) and again in the window ending Oct 2018 (11.5 vs 7.0); the bias part is not met (rolling mean one-month error between −0.3 and −3.2 AUD million). Final mean one-month error over all 16 decisions was −2.9 AUD million (overforecasting).
+
+Reason for the decision: the frozen rule was evaluated once and did not beat the baseline; picking the policy that happened to win on 16 final decisions would be the same mistake as tuning on the test set. A difference of half a false alarm is well within what one decision can change.
+
+What would change our mind: a better-founded miss/false-alarm cost ratio (the ranking flips near r = 2.33), or a year of new decisions after Dec 2018 in which the rule's rolling cost stays below always flag.
+
+### Score the final block once and keep reproductions separate
+
+Date: 2026-12-10
+
+Decision: `Rscript run_stage3.R evaluate` refuses to overwrite saved final results; a re-run for checking goes to `outputs/stage3/reproduction/` with `--reproduce` and is compared with the saved files. Figures can be redrawn from the saved tables (`Rscript run_stage3.R figures`) without refitting.
+
+Alternative considered: let the evaluation be re-run freely while the memo is written.
+
+Evidence: the Stage 3 instructions require one scoring under the frozen protocol; `outputs/stage3/evaluation_manifest.txt` records the single run (2026-12-10 00:38-00:46 UTC).
+
+Reason for the decision: makes repeated scoring a deliberate, visible act.
+
+What would change our mind: nothing.
+
+After the evaluation, only figure layout code changed (a legend position and an invalid plotting argument in `R/stage3/07_final_diagnostics.R`); no table changed.

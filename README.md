@@ -6,6 +6,49 @@ A merchandise planner at a NSW clothing chain forecasts statewide clothing turno
 
 Key files: [`protocol.md`](protocol.md) (frozen protocol), [`investigation_a_registration.md`](investigation_a_registration.md), [`decision_log.md`](decision_log.md), [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
 
+## Stage 3 at a glance (Evaluate and Report)
+
+**Team memo:** [`MSA_Memo.pdf`](MSA_Memo.pdf) (4-page memo + appendix), source [`MSA_Memo.qmd`](MSA_Memo.qmd).
+
+**The two required commands** (run from the repository root after the setup in [Reproducing](#reproducing)):
+
+```bash
+quarto render MSA_Memo.qmd --to pdf          # renders MSA_Memo.pdf from the saved Stage 3 outputs
+Rscript issue_forecast.R --origin 2017-06    # forecasts h = 1-3 and the planner's action at a supplied origin
+```
+
+`issue_forecast.R` accepts any origin from `2011-06` to `2018-12`, loads only turnover up to that month, refits both finalists with the frozen settings, prints the three dated forecasts with model-based and frozen empirical 90% intervals and thresholds, and applies the frozen Challenger / point rule at h = 1. It rejects malformed or unsupported origins with a message.
+
+**Final evaluation (frozen protocol, scored once on 2026-12-10).** Freeze tag `freeze` → commit 1f6d517; Investigation A registration 4507b39 precedes it and the calibration run. Final block Jul 2017 - Dec 2018, 16 origins (Jun 2017 - Sep 2018), 96 point forecasts, 192 interval records, 16 one-month decisions.
+
+| Model | Final MAE | Final RMSE | MAE h = 1 |
+|---|---:|---:|---:|
+| Seasonal naive | 18.62 | 20.93 | 19.28 |
+| ARIMA on seasonal log growth | 14.06 | 19.15 | 15.31 |
+
+| Finalist / interval (90%) | Covered | Mean width | Mean Winkler |
+|---|---:|---:|---:|
+| Seasonal naive, model-based | 48 / 48 | 80.9 | 80.9 |
+| Seasonal naive, empirical | 48 / 48 | 104.8 | 104.8 |
+| ARIMA, model-based | 47 / 48 | 97.7 | 98.8 |
+| ARIMA, empirical | 42 / 48 | 65.8 | 88.3 |
+
+Decision replay, N = 16, E = 5 shortfalls (costs in false-alarm units of AUD 60,000):
+
+| Policy | Misses | False alarms | r = 1.25 | r = 2.5 | r = 5 |
+|---|---:|---:|---:|---:|---:|
+| Challenger / point (frozen) | 3 | 4 | 7.75 | 11.50 | 19.00 |
+| Always flag (= both seasonal naive rules and challenger / lower) | 0 | 11 | 11.00 | 11.00 | 11.00 |
+| Never flag | 5 | 0 | 6.25 | 12.50 | 25.00 |
+
+The frozen rule cost 0.5 units (AUD 30,000) more than always flag at r = 2.5; in calibration it had been 6 units cheaper. **Recommendation:** keep the rule only as a monitored rule and open its review now; the proposed review trigger ([`docs/stage3/review_trigger.md`](docs/stage3/review_trigger.md)) is met on the final data.
+
+**Investigation A.** Registered calibration tests (34 errors per horizon, Newey-West lag 2, Holm): mean errors +0.69, +1.39, +2.12 AUD million, Holm p = 1.000 at all three horizons, so no evidence of meaningful bias. Final descriptive check (16 errors per horizon, not tested): −2.89, −3.65, −5.24, i.e. the direction reversed to overforecasting, with h = 3 beyond the 4.0 threshold.
+
+**Main limitation.** Only 16 final decisions; one extra miss changes a policy's cost by 2.5 units.
+
+Stage 3 files: [`run_stage3.R`](run_stage3.R), [`issue_forecast.R`](issue_forecast.R), `R/stage3/`, `tests/test_stage3_*.R`, `outputs/stage3/` (tables, figures, `evaluation_manifest.txt`, `sessionInfo.txt`), `docs/stage3/` (rubric checklist, review trigger, reproduction record, output reviews, individual trace template). Stage 2 code and outputs are unchanged.
+
 ## Stage 1 continuity
 
 The submitted report is [`MSA_Stage1.pdf`](MSA_Stage1.pdf) (unchanged). Stage 2 keeps its choices:
@@ -31,7 +74,7 @@ The submitted report is [`MSA_Stage1.pdf`](MSA_Stage1.pdf) (unchanged). Stage 2 
 | Initial training | Apr 1982 - Jun 2011 | 351 | |
 | Selection | Jul 2011 - Jun 2014 | 36 | 34 (Jun 2011 - Mar 2014) |
 | Calibration | Jul 2014 - Jun 2017 | 36 | 34 (Jun 2014 - Mar 2017) |
-| Final (Stage 3, unopened) | Jul 2017 - Dec 2018 | 18 | 16 (Jun 2017 - Sep 2018) |
+| Final (opened in Stage 3) | Jul 2017 - Dec 2018 | 18 | 16 (Jun 2017 - Sep 2018) |
 
 An origin counts only if all three targets fall inside the block. These dates come from the Stage 2 assignment and replace the preliminary Stage 1 split (training to Dec 2010, 24-month calibration). The 24-month calibration block would have given 22 origins, fewer than the 30 Investigation A needs. See `decision_log.md`.
 
@@ -100,13 +143,31 @@ Question: at which horizons does the challenger show meaningful bias? Three two-
 
 ## Reproducing
 
-R 4.6 with `forecast` 9.0.2, `sandwich` 3.1-3, `lmtest` 0.9-40 (`outputs/sessionInfo.txt` has the full session of the committed run).
+Software used for the Stage 3 run: R 4.3.3 with `forecast` 9.0.2, `sandwich` 3.1-3, `lmtest` 0.9-40, `knitr`, `rmarkdown`; Quarto 1.11.9 with XeLaTeX (`outputs/stage3/sessionInfo.txt`). The frozen Stage 2 run used R 4.6.1 with the same three package versions (`outputs/sessionInfo.txt`); `Rscript run_stage3.R envcheck` shows the two setups give the same fitted ARIMA orders and forecasts to within 0.00001 AUD million.
 
 ```r
-install.packages(c("forecast", "sandwich", "lmtest"))
+install.packages(c("forecast", "sandwich", "lmtest", "knitr", "rmarkdown"))
 ```
 
-From the repository root:
+Quarto: <https://quarto.org/docs/get-started/> (a LaTeX engine is needed for PDF; `quarto install tinytex` provides one). The data are in the repository (`data/nsw_clothing_retail.csv`); no credentials or other files are needed.
+
+### Stage 3 (from the repository root)
+
+```bash
+Rscript run_stage3.R preflight              # freeze, settings and calendar checks; reads no final turnover
+Rscript run_stage3.R evaluate               # the one-time final evaluation (refuses to overwrite saved results)
+Rscript run_stage3.R evaluate --reproduce   # re-run it into outputs/stage3/reproduction/ and compare (~8 min)
+Rscript run_stage3.R investigation          # registered Investigation A tests + final descriptive check
+Rscript run_stage3.R figures                # redraw figures from saved tables
+Rscript run_stage3.R verify                 # Stage 2 + Stage 3 tests -> outputs/stage3/tables/verification_results.csv
+Rscript run_stage3.R envcheck               # optional (~15 min): recompute frozen calibration forecasts in your setup
+quarto render MSA_Memo.qmd --to pdf         # memo + appendix (uses saved outputs only)
+Rscript issue_forecast.R --origin 2017-06   # forecast and action at a supplied origin
+```
+
+The saved results in `outputs/stage3/` are committed, so the two required commands work from a clean clone without re-running the evaluation. Clean-clone verification record: [`docs/stage3/reproduction_verification.md`](docs/stage3/reproduction_verification.md).
+
+### Stage 2
 
 ```bash
 Rscript run_stage2.R selection      # about 7 minutes; data to Jun 2014
@@ -116,17 +177,19 @@ Rscript run_stage2.R verify         # tests -> outputs/tables/test_results.csv
 Rscript run_stage2.R protocol       # numbers for protocol.md -> outputs/protocol_numbers.md
 ```
 
-There is no final-evaluation phase in Stage 2.
-
 ```
-R/            config, data guard, Stage 1 structure, models, rolling origin, metrics,
+R/            Stage 2: config, data guard, Stage 1 structure, models, rolling origin, metrics,
               diagnostics, registration, empirical intervals, replay, Investigation A
-tests/        data and baseline, forecast models, intervals/policies/Investigation A
-outputs/      tables/*.csv and figures/*.png written by run_stage2.R
-docs/         methodology notes
+R/stage3/     Stage 3: final data access and freeze checks, final forecasts, accuracy, intervals,
+              replay, policy comparison, investigation, figures, issue_forecast
+tests/        Stage 2 tests and tests/test_stage3_*.R
+outputs/      Stage 2 tables/figures (unchanged); outputs/stage3/ for all final results
+docs/         Stage 2 notes; docs/stage3/ for Stage 3 records
 ```
 
 ## Limitations
+
+Stage 3: the final block has only 16 one-month decisions and 16 errors per horizon from overlapping forecast paths, so policy and interval comparisons are fragile; the costs are planning assumptions and the frozen rule's ranking flips near r = 2.33. Stage 2 notes:
 
 - Month-close availability is assumed; actual ABS releases come later.
 - Costs are planning assumptions, not measured losses.
@@ -134,6 +197,10 @@ docs/         methodology notes
 - 34 calibration decisions is a small sample for choosing a policy; a one-decision change moves costs by 1 to 2.5 units.
 
 Open question: does the challenger's lower forecast error turn into fewer costly warnings once misses cost 2.5 times as much as false alarms, given that its selection forecasts ran low on average?
+
+## Team and submission
+
+Contributions, output authorship and reviews: [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), [`docs/stage3/output_reviews.md`](docs/stage3/output_reviews.md). Requirement-by-requirement status: [`docs/stage3/rubric_checklist.md`](docs/stage3/rubric_checklist.md). Individual traces are prepared and submitted by each student (template: [`docs/stage3/individual_trace_template.md`](docs/stage3/individual_trace_template.md)). The repository must be private with instructor access for the final submission.
 
 ## References
 

@@ -20,17 +20,17 @@ Things to check:
 
 | Field | Entry |
 |---|---|
-| Verifier | |
-| Date | |
-| Commit (`git rev-parse HEAD`) | |
-| Operating system | |
-| R version | |
-| Quarto version | |
-| Commands run | |
-| Outputs checked | |
-| Result (pass / fail) | not yet run |
-| Limitations or differences | |
-| Signature (typed name and date) | |
+| Verifier | Manik Kashikar |
+| Date | 2026-12-11 |
+| Commit (`git rev-parse HEAD`) | 09ba7ddd31bd2b8996a4a1b6dfbb33fd30dcfcd8 |
+| Operating system | Windows 11, MSYS2 UCRT64 bash |
+| R version | 4.5.2 |
+| Quarto version | 1.11.9 |
+| Commands run | git clone; Rscript run_stage3.R preflight; quarto render MSA_Memo.qmd --to pdf; Rscript issue_forecast.R --origin 2017-06; git show freeze |
+| Outputs checked | Preflight 67/67; MSA_Memo.pdf created; issue_forecast.R printed Jul/Aug/Sep 2017 forecasts 481.5765/464.1032/504.4472, threshold 469.710, flag FALSE, action "no warning", matching final_forecasts.csv and final_decisions.csv (Challenger / point, origin 2017-06) to 0.0001; freeze points to 1f6d517 |
+| Result (pass / fail) | pass |
+| Limitations or differences | Windows and R 4.5.2, not the Linux R 4.3.3 used for the scored run. evaluate --reproduce not run in this clone (run separately by Sankeerth). TinyTeX installed one missing LaTeX package (newunicodechar) during render. |
+| Signature (typed name and date) | Manik Kashikar, 2026-12-11 |
 
 ## Development environment (this is not the clean-clone check)
 

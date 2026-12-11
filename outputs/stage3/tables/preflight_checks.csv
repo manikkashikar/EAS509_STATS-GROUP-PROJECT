@@ -1,0 +1,68 @@
+"group","check","value","pass"
+"freeze","freeze tag is an annotated tag","tag",TRUE
+"freeze","freeze tag points to frozen commit","1f6d5173d3578a20cba9350c49302619888ec2d5",TRUE
+"freeze","freeze tag date (tagger, local clock)","2026-12-06T19:09:49-05:00",TRUE
+"freeze","registration commit exists","4507b39d8900200294511037fc97e2e6aae9790a",TRUE
+"freeze","registration commit date","2026-12-06T16:58:19-05:00",TRUE
+"freeze","registration commit is an ancestor of freeze","merge-base --is-ancestor",TRUE
+"freeze","first calibration-output commit descends from registration","c62b1c3938200ade3bbbf797868899f44555bce8",TRUE
+"freeze","registration file unchanged from registration commit to freeze","git diff",TRUE
+"freeze","working tree descends from freeze (Stage 3 work is after the freeze)","merge-base --is-ancestor",TRUE
+"freeze","unchanged since freeze: protocol.md","git diff",TRUE
+"freeze","unchanged since freeze: investigation_a_registration.md","git diff",TRUE
+"freeze","unchanged since freeze: MSA_Stage1.pdf","git diff",TRUE
+"freeze","unchanged since freeze: data/nsw_clothing_retail.csv","git diff",TRUE
+"freeze","unchanged since freeze: R/config.R","git diff",TRUE
+"freeze","unchanged since freeze: R/01_prepare_data.R","git diff",TRUE
+"freeze","unchanged since freeze: R/02_stage1_structure.R","git diff",TRUE
+"freeze","unchanged since freeze: R/03_seasonal_naive.R","git diff",TRUE
+"freeze","unchanged since freeze: R/04_dated_decision.R","git diff",TRUE
+"freeze","unchanged since freeze: R/05_challenger_models.R","git diff",TRUE
+"freeze","unchanged since freeze: R/06_rolling_origin.R","git diff",TRUE
+"freeze","unchanged since freeze: R/07_model_comparison.R","git diff",TRUE
+"freeze","unchanged since freeze: R/08_diagnostics.R","git diff",TRUE
+"freeze","unchanged since freeze: R/09_investigation_registration.R","git diff",TRUE
+"freeze","unchanged since freeze: R/10_empirical_intervals.R","git diff",TRUE
+"freeze","unchanged since freeze: R/11_decision_replay.R","git diff",TRUE
+"freeze","unchanged since freeze: R/12_investigation_a.R","git diff",TRUE
+"freeze","unchanged since freeze: R/13_protocol.R","git diff",TRUE
+"freeze","unchanged since freeze: outputs/tables/empirical_radii.csv","git diff",TRUE
+"freeze","unchanged since freeze: outputs/tables/calibration_forecasts.csv","git diff",TRUE
+"freeze","unchanged since freeze: outputs/tables/calibration_policy_costs.csv","git diff",TRUE
+"freeze","unchanged since freeze: outputs/tables/selected_policy.csv","git diff",TRUE
+"freeze","unchanged since freeze: outputs/tables/selected_challenger.csv","git diff",TRUE
+"frozen settings","threshold multiplier 1.02","",TRUE
+"frozen settings","cost ratios 1.25 / 2.5 / 5","",TRUE
+"frozen settings","miss AUD 150,000 and false alarm AUD 60,000","",TRUE
+"frozen settings","horizons 1-3, action lead 1","",TRUE
+"frozen settings","interval level 90%","",TRUE
+"frozen settings","bound policies use model-based interval","",TRUE
+"frozen settings","final block Jul 2017 - Dec 2018","",TRUE
+"frozen settings","ARIMA search settings unchanged","",TRUE
+"frozen settings","selected challenger is arima_logdiff","",TRUE
+"frozen settings","frozen policy is Challenger / point","",TRUE
+"frozen settings","six frozen radii, n = 34, k = 32","",TRUE
+"frozen settings","radii round to the protocol values","",TRUE
+"frozen settings","Investigation A: lag 2, no prewhitening, adjust, Holm, alpha 0.05, delta 4.0","",TRUE
+"final calendar (dates only)","series_id_unique","A3349399C",TRUE
+"final calendar (dates only)","series_id_matches","TRUE",TRUE
+"final calendar (dates only)","n_months_full_calendar","441",TRUE
+"final calendar (dates only)","no_duplicate_months","TRUE",TRUE
+"final calendar (dates only)","no_missing_months","TRUE",TRUE
+"final calendar (dates only)","first_month","1982-04",TRUE
+"final calendar (dates only)","last_month","2018-12",TRUE
+"final calendar (dates only)","state","New South Wales",TRUE
+"final calendar (dates only)","industry","Clothing retailing",TRUE
+"final calendar (dates only)","series_id","A3349399C",TRUE
+"final calendar (dates only)","final_block_start","2017-07",TRUE
+"final calendar (dates only)","final_block_end","2018-12",TRUE
+"final calendar (dates only)","final_block_months","18",TRUE
+"final calendar (dates only)","final_eligible_origins","16",TRUE
+"final calendar (dates only)","first_final_origin","2017-06",TRUE
+"final calendar (dates only)","last_final_origin","2018-09",TRUE
+"final calendar (dates only)","three_targets_per_origin","3",TRUE
+"final calendar (dates only)","all_targets_inside_final_block","TRUE",TRUE
+"final calendar (dates only)","one_month_decisions","16",TRUE
+"final calendar (dates only)","first_decision_target","2017-07",TRUE
+"final calendar (dates only)","last_decision_target","2018-10",TRUE
+"final calendar (dates only)","data_md5","89770c1601479783e69684f6dc35f548",TRUE

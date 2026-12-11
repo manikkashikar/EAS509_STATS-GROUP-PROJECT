@@ -1,0 +1,5 @@
+"model","interval_method","covered","total","coverage","below","above","mean_width","mean_winkler","label","method_label"
+"seasonal_naive","model_based",48,48,1,0,0,80.8726080610057,80.8726080610057,"Seasonal naive","Model-based"
+"seasonal_naive","empirical",48,48,1,0,0,104.8,104.8,"Seasonal naive","Empirical"
+"arima_logdiff","model_based",47,48,0.979166666666667,1,0,97.6574156121641,98.8476590540526,"ARIMA on seasonal log growth","Model-based"
+"arima_logdiff","empirical",42,48,0.875,5,1,65.8015081867025,88.2518163062371,"ARIMA on seasonal log growth","Empirical"

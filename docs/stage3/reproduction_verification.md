@@ -25,7 +25,7 @@ Things to check:
 | Commit (`git rev-parse HEAD`) | 09ba7ddd31bd2b8996a4a1b6dfbb33fd30dcfcd8 |
 | Operating system | Windows 11, MSYS2 UCRT64 bash |
 | R version | 4.5.2 |
-| Quarto version | <from quarto --version> |
+| Quarto version | 1.11.9 |
 | Commands run | git clone; Rscript run_stage3.R preflight; quarto render MSA_Memo.qmd --to pdf; Rscript issue_forecast.R --origin 2017-06; git show freeze |
 | Outputs checked | Preflight 67/67; MSA_Memo.pdf created; issue_forecast.R printed Jul/Aug/Sep 2017 forecasts 481.5765/464.1032/504.4472, threshold 469.710, flag FALSE, action "no warning", matching final_forecasts.csv and final_decisions.csv (Challenger / point, origin 2017-06) to 0.0001; freeze points to 1f6d517 |
 | Result (pass / fail) | pass |

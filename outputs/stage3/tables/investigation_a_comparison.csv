@@ -1,0 +1,4 @@
+"horizon","n_calibration","mean_signed_error_calibration","direction_calibration","holm_p","conclusion","n_final","mean_signed_error_final","direction_final","abs_mean_at_least_delta","pattern","interpretation"
+1,34,0.689667674108981,"underforecast",1,"no evidence of meaningful bias",16,-2.89096055908453,"overforecast",FALSE,"reversed","Calibration + 0.7 (no evidence of meaningful bias); final  -2.9, below delta. Descriptive comparison only."
+2,34,1.39494199530871,"underforecast",1,"no evidence of meaningful bias",16,-3.65278276149697,"overforecast",FALSE,"reversed","Calibration + 1.4 (no evidence of meaningful bias); final  -3.7, below delta. Descriptive comparison only."
+3,34,2.11810880810808,"underforecast",1,"no evidence of meaningful bias",16,-5.23554295886672,"overforecast",TRUE,"reversed","Calibration + 2.1 (no evidence of meaningful bias); final  -5.2, at or above delta. Descriptive comparison only."

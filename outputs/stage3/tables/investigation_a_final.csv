@@ -1,0 +1,4 @@
+"block","model","horizon","n","first_origin","last_origin","mean_signed_error","sd_signed_error","median_signed_error","n_positive","n_negative","MAE","direction","abs_mean_at_least_delta","raw_p","holm_p","inference"
+"final (descriptive)","arima_logdiff",1,16,"2017-06","2018-09",-2.89096055908453,20.2089584363608,-2.14193954309573,7,9,15.3109606094793,"overforecast",FALSE,NA,NA,"not applicable: n = 16 < 30 (registered minimum); described, not tested"
+"final (descriptive)","arima_logdiff",2,16,"2017-06","2018-09",-3.65278276149697,19.3899508686424,-3.75038348781044,6,10,13.6605984132645,"overforecast",FALSE,NA,NA,"not applicable: n = 16 < 30 (registered minimum); described, not tested"
+"final (descriptive)","arima_logdiff",3,16,"2017-06","2018-09",-5.23554295886672,18.3628717195223,-2.49816719454108,6,10,13.194350723041,"overforecast",TRUE,NA,NA,"not applicable: n = 16 < 30 (registered minimum); described, not tested"

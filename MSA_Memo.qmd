@@ -1,0 +1,440 @@
+---
+title: "Forecasting NSW clothing turnover for a shortfall warning"
+subtitle: "EAS 509 Statistical Learning and Data Mining II, Project 2, Stage 3 memo"
+author: "Team MSA: Manik Kashikar, Sankeerth Reddy Eadara, Anvesh Sadam (University at Buffalo, Fall 2026)"
+date: "December 2026"
+format:
+  pdf:
+    documentclass: article
+    fontsize: 11pt
+    pdf-engine: xelatex
+    geometry:
+      - margin=0.75in
+      - top=0.6in
+      - bottom=0.7in
+    number-sections: false
+    toc: false
+    keep-tex: false
+    fig-pos: "H"
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \usepackage{booktabs}
+        \usepackage{array}
+        \usepackage{newunicodechar}
+        \newunicodechar{≤}{\ensuremath{\leq}}
+        \newunicodechar{≥}{\ensuremath{\geq}}
+        \newunicodechar{≈}{\ensuremath{\approx}}
+        \newunicodechar{ẑ}{\ensuremath{\hat{z}}}
+        \usepackage{titlesec}
+        \titlespacing*{\section}{0pt}{1.0ex plus 0.3ex}{0.5ex}
+        \titlespacing*{\subsection}{0pt}{0.8ex plus 0.2ex}{0.3ex}
+        \titleformat*{\section}{\large\bfseries}
+        \titleformat*{\subsection}{\normalsize\bfseries}
+        \setlength{\parskip}{0.45ex}
+        \setlength{\parindent}{0pt}
+        \usepackage{etoolbox}
+        \AtBeginEnvironment{longtable}{\small}
+        \makeatletter
+        \renewcommand{\@maketitle}{\begin{center}{\large\bfseries \@title\par}\vspace{0.3ex}{\small \@author\par}\end{center}\vspace{-1ex}}
+        \makeatother
+execute:
+  echo: false
+  warning: true
+  message: false
+---
+
+```{r setup}
+#| include: false
+
+PROJECT_ROOT <- "."
+invisible(suppressWarnings(Sys.setlocale("LC_CTYPE", "C.UTF-8")))
+source("R/config.R")
+T3 <- function(n) utils::read.csv(file.path("outputs", "stage3", "tables", n), stringsAsFactors = FALSE, check.names = FALSE)
+T2 <- function(n) utils::read.csv(file.path("outputs", "tables", n), stringsAsFactors = FALSE, check.names = FALSE)
+need <- c("final_forecasts.csv", "final_accuracy.csv", "final_horizon_accuracy.csv", "final_interval_summary.csv",
+          "final_interval_by_horizon.csv", "final_decisions.csv", "final_policy_costs.csv",
+          "frozen_policy_comparison.csv", "investigation_a_calibration.csv", "investigation_a_final.csv")
+miss <- need[!file.exists(file.path("outputs", "stage3", "tables", need))]
+if (length(miss)) stop("Saved Stage 3 outputs missing: ", paste(miss, collapse = ", "),
+                       ". Run `Rscript run_stage3.R evaluate` and `Rscript run_stage3.R investigation` first.")
+fc <- T3("final_forecasts.csv"); acc <- T3("final_accuracy.csv"); byh <- T3("final_horizon_accuracy.csv")
+isum <- T3("final_interval_summary.csv"); ih <- T3("final_interval_by_horizon.csv")
+dec <- T3("final_decisions.csv"); costs <- T3("final_policy_costs.csv"); cmp <- T3("frozen_policy_comparison.csv")
+ica <- T3("investigation_a_calibration.csv"); ifi <- T3("investigation_a_final.csv")
+ccal <- T2("calibration_policy_costs.csv"); rad <- T2("empirical_radii.csv"); selm <- T2("selection_metrics_long.csv")
+calf <- T2("calibration_forecasts.csv")
+
+f1 <- function(x) formatC(x, format = "f", digits = 1, big.mark = ",")
+f2 <- function(x) formatC(x, format = "f", digits = 2, big.mark = ",")
+f3 <- function(x) formatC(x, format = "f", digits = 3)
+aud <- function(x) paste0(ifelse(x < 0, "\\textminus{}", ""), "AUD ", formatC(abs(x), format = "d", big.mark = ","))
+sgn <- function(x, d = 1) paste0(ifelse(x < 0, "\\textminus{}", ifelse(x > 0, "+", "")), formatC(abs(x), format = "f", digits = d))
+lab <- c(seasonal_naive = "Seasonal naive", arima_logdiff = "ARIMA on seasonal log growth")
+mlab <- c(model_based = "Model-based", empirical = "Empirical")
+mon <- function(ym) paste(month.abb[as.integer(substr(ym, 6, 7))], substr(ym, 1, 4))
+
+# LaTeX table helper (booktabs). `x` is a character data frame.
+tex <- function(x, align, size = "\\small", caption = NULL, header = names(x)) {
+  esc <- function(s) {
+    s <- gsub("_", "\\\\_\\\\allowbreak{}", gsub("%", "\\\\%", gsub("&", "\\\\&", s)))
+    gsub("/", "/\\\\allowbreak{}", s)
+  }
+  out <- c("\\begin{table}[H]", "\\centering", size,
+           if (!is.null(caption)) paste0("\\caption*{", gsub("(?<!\\\\)%", "\\\\%", gsub("_", "\\\\_", caption), perl = TRUE), "}"),
+           paste0("\\begin{tabular}{", align, "}"), "\\toprule",
+           paste0(paste(esc(header), collapse = " & "), " \\\\"), "\\midrule",
+           apply(x, 1, function(r) paste0(paste(esc(r), collapse = " & "), " \\\\")),
+           "\\bottomrule", "\\end{tabular}", "\\end{table}")
+  knitr::asis_output(paste(c("", "```{=latex}", out, "```", ""), collapse = "\n"))
+}
+
+N <- costs$N[1]; E <- costs$E[1]
+fz <- costs[costs$policy == "Challenger / point", ]; af <- costs[costs$policy == "Always flag", ]
+nf <- costs[costs$policy == "Never flag", ]
+c25 <- cmp[cmp$cost_ratio == 2.5, ]
+fcal <- ccal[ccal$policy == "Challenger / point", ]; acal <- ccal[ccal$policy == "Always flag", ]
+breakeven <- (af$false_alarms - fz$false_alarms) / fz$misses     # r at which the two costs are equal
+cp <- dec[dec$policy == "Challenger / point", ]; cp <- cp[order(cp$origin), ]
+tp_m <- mon(cp$target_month[cp$true_positive]); mi_m <- mon(cp$target_month[cp$miss])
+fa_m <- mon(cp$target_month[cp$false_alarm])
+# Review trigger applied to rolling 12-decision windows of the final block (descriptive).
+afd <- dec[dec$policy == "Always flag", ]; afd <- afd[order(afd$origin), ]
+win <- do.call(rbind, lapply(12:nrow(cp), function(k) {
+  i <- (k - 11):k
+  data.frame(end = cp$target_month[k], frozen = sum(cp$cost_r[i]), always = sum(afd$cost_r[i]),
+             mean_err = mean(cp$actual[i] - cp$point_forecast[i]))
+}))
+first_fire <- win$end[which(win$frozen > win$always | abs(win$mean_err) >= 4)[1]]
+a_sn <- acc[acc$model == "seasonal_naive", ]; a_ch <- acc[acc$model == "arima_logdiff", ]
+h1 <- function(m, col) byh[byh$model == m & byh$horizon == 1, col]
+ii <- function(m, meth, col) isum[isum$model == m & isum$interval_method == meth, col]
+cal_mae_ch1 <- mean(abs(calf$signed_error[calf$model == "arima_logdiff" & calf$horizon == 1]))
+apr <- fc[fc$model == "arima_logdiff" & fc$target_month == "2018-04" & fc$horizon == 1, ]
+```
+
+# Recommendation
+
+**Keep the frozen ARIMA warning rule running only as a monitored rule, and open its review now: it did not beat the simple baseline in the final test.** We retained the ARIMA point rule for the final replay because it was the policy selected on calibration data. When the one-month ARIMA forecast falls below 1.02 times turnover in the same month last year, the planner cuts next month's open-to-buy budget by 10% and brings the planned promotion forward; otherwise the plan is unchanged. Over the `r N` one-month decisions in the final block (targets Jul 2017 to Oct 2018), with `r E` actual shortfalls, the rule had `r fz$misses` misses and `r fz$false_alarms` false alarms, a cost of `r f2(fz$cost_r_2.50)` units at our cost ratio r = 2.5 (`r aud(c25$frozen_aud)`). Warning every month (always flag) would have cost `r f2(af$cost_r_2.50)` units (`r aud(c25$baseline_aud)`): the frozen rule was `r f2(-c25$saving_cost_units)` units, or `r aud(-c25$saving_aud)` (`r f1(-c25$saving_percent)`%), more expensive. In calibration it had been `r f2(acal$cost_r_2.50 - fcal$cost_r_2.50)` units cheaper (`r f2(fcal$cost_r_2.50)` vs `r f2(acal$cost_r_2.50)`), so that advantage did not carry over. Half a false alarm is well inside what one decision can change, so the final block does not show the rule is worse either; it shows the rule has not earned unrestricted use.
+
+**Review trigger (proposed, written before the final block was opened).** Each month, once 12 one-month decisions have been scored, review the forecasting and warning procedure if (a) the absolute mean ARIMA one-month signed error over the latest 12 released months reaches 4.0 AUD million, or (b) the frozen rule's accumulated cost at r = 2.5 over those 12 decisions exceeds always flag's. The planner and the analyst who maintains the forecasts carry out the review (data feed, fitted orders, bias, cost assumptions) and decide what to test on new data; the trigger never swaps the model or policy automatically. Applied to the final block as a check, part (b) is first met in the window ending `r mon(first_fire)` (`r f1(win$frozen[win$end == first_fire])` vs `r f1(win$always[win$end == first_fire])` units), and part (a) never is (rolling mean error between `r sgn(max(win$mean_err))` and `r sgn(min(win$mean_err))`). That is why we recommend opening the review now rather than switching policy.
+
+```{r t-replay}
+pol <- costs[, c("policy", "misses", "false_alarms", "cost_r_1.25", "cost_r_2.50", "cost_r_5.00")]
+x <- data.frame(Policy = ifelse(pol$policy == "Challenger / point", "Challenger / point (frozen)", pol$policy),
+                Misses = pol$misses, `False alarms` = pol$false_alarms,
+                `r = 1.25` = f2(pol$cost_r_1.25), `r = 2.5` = f2(pol$cost_r_2.50), `r = 5` = f2(pol$cost_r_5.00),
+                `AUD at r = 2.5` = formatC(60000 * pol$cost_r_2.50, format = "d", big.mark = ","),
+                check.names = FALSE)
+tex(x, "lrrrrrr", caption = sprintf("Table 1. Final six-policy replay, h = 1, N = %d decisions, E = %d shortfalls (event rate %.1f%%). Cost = r $\\times$ misses + false alarms, in false-alarm units of AUD 60,000. Calibration table: Appendix D.", N, E, 100 * E / N))
+```
+
+The frozen rule flagged `r sum(cp$flag)` of the `r N` months. It caught the `r paste(tp_m, collapse = " and ")` shortfalls, missed `r paste(mi_m, collapse = ", ")`, and warned without a shortfall in `r paste(fa_m, collapse = ", ")`. The seasonal-naive rules and the ARIMA lower-bound rule flagged every month, so they coincide with always flag. The ranking turns on the cost ratio: the frozen rule beats always flag only if a miss costs less than `r f2(breakeven)` false alarms, and our planning assumption of 2.5 sits just above that. At r = 1.25 the cheapest policy is never flag (`r f2(nf$cost_r_1.25)`), with the frozen rule second (`r f2(fz$cost_r_1.25)`); at r = 5 always flag is cheapest (`r f2(af$cost_r_5.00)` vs `r f2(fz$cost_r_5.00)`). These are descriptions of 16 decisions, not a reason to switch: the final evaluation contains 16 one-month decisions, which makes the policy comparison sensitive to even one additional missed shortfall (2.5 units).
+
+# Forecast accuracy and interval quality
+
+```{r t-acc}
+x <- data.frame(Model = lab[acc$model], `Final forecasts` = acc$final_forecasts, MAE = f2(acc$MAE), RMSE = f2(acc$RMSE),
+                `MAE h = 1` = f2(sapply(acc$model, h1, "MAE")), `RMSE h = 1` = f2(sapply(acc$model, h1, "RMSE")),
+                `Mean error` = f2(acc$mean_signed_error), check.names = FALSE)
+tex(x, "lrrrrrr", caption = "Table 2. Final accuracy, AUD millions, 16 origins (Jun 2017 to Sep 2018) $\\times$ 3 horizons. Pooled RMSE uses all 48 squared errors. Horizon detail: Appendix B.")
+```
+
+The ARIMA challenger was more accurate than seasonal naive overall (MAE `r f2(a_ch$MAE)` vs `r f2(a_sn$MAE)`) and at the one-month action lead (MAE `r f2(h1("arima_logdiff", "MAE"))` vs `r f2(h1("seasonal_naive", "MAE"))`), but by far less than in selection (`r f2(selm$MAE[selm$model == "arima_logdiff" & selm$horizon == 1])` vs `r f2(selm$MAE[selm$model == "seasonal_naive" & selm$horizon == 1])` at h = 1). Turnover grew more slowly in 2017-2018, so repeating last year's value was less wrong, and the challenger's one-month MAE rose from `r f2(cal_mae_ch1)` in calibration to `r f2(h1("arima_logdiff", "MAE"))`. Its RMSE advantage is small (`r f2(a_ch$RMSE)` vs `r f2(a_sn$RMSE)`) because of a few large misses: every ARIMA forecast of April 2018 was about 45 AUD million too high (h = 1: forecast `r f1(apr$point_forecast)`, actual `r f1(apr$actual)`). The longer-horizon errors help us assess the forecasting procedure, although only horizon 1 determines the buyer's monthly action. All 16 ARIMA fits re-selected the same order, ARIMA(5,0,1)(2,0,1)[12] with constant.
+
+```{r t-int}
+x <- data.frame(Model = lab[isum$model], `Interval` = mlab[isum$interval_method],
+                `Covered / total` = sprintf("%d / %d", isum$covered, isum$total), Coverage = sprintf("%.1f%%", 100 * isum$coverage),
+                `Mean width` = f1(isum$mean_width), `Mean Winkler` = f1(isum$mean_winkler), check.names = FALSE)
+tex(x, "llrrrr", caption = "Table 3. Final 90\\% intervals, pooled over h = 1-3 (AUD millions). Empirical = point $\\pm$ frozen calibration radius. Winkler = width + 20 $\\times$ distance outside; lower is better. By horizon: Appendix C.")
+```
+
+Seasonal-naive intervals covered all 48 outcomes with both methods, which means they were too wide for this period: the model-based version had the lowest mean Winkler score (`r f1(ii("seasonal_naive", "model_based", "mean_winkler"))`) only because it was never penalised. The ARIMA model-based interval covered `r ii("arima_logdiff", "model_based", "covered")` of 48 but was wider still (`r f1(ii("arima_logdiff", "model_based", "mean_width"))`). The ARIMA empirical interval was the narrowest (`r f1(ii("arima_logdiff", "empirical", "mean_width"))`) and closest to nominal (`r ii("arima_logdiff", "empirical", "covered")`/48, `r sprintf("%.1f%%", 100 * ii("arima_logdiff", "empirical", "coverage"))`); its six misses (the April and September 2018 targets, and one upside miss in June 2018) cost penalties, but its mean Winkler score (`r f1(ii("arima_logdiff", "empirical", "mean_winkler"))`) was still lower than the ARIMA model-based one. So the frozen empirical radii gave the better trade-off for the challenger; for seasonal naive the extra coverage of the empirical interval came only from extra width. The 48 intervals in each row come from overlapping forecast paths that share target months, so coverage is approximate and not 48 independent trials. For the planner, a typical 90% range of about ±33 AUD million around the ARIMA forecast is several times the 2% warning margin (about 10 AUD million), so the warning is a judgement call in most months, not a confident prediction.
+
+# Investigation A: which forecast horizons show meaningful bias?
+
+We registered three two-sided hypotheses before any calibration error was produced (commit 4507b39): the ARIMA challenger's mean signed error, actual minus forecast in AUD millions, is zero at h = 1, 2 and 3. Each test uses that horizon's 34 calibration errors (Jun 2014 to Mar 2017 origins; minimum 30), an intercept-only regression with a Newey-West standard error (lag 2, no prewhitening, finite-sample adjustment), a t reference with 33 df, and Holm adjustment at familywise alpha 0.05. A bias counts as meaningful only if the Holm-adjusted p-value is below 0.05 and the absolute mean is at least 4.0 AUD million, about 1% of monthly turnover and more than half of the 2% warning margin. The registration fixed the final-date check as descriptive, because 16 errors per horizon are below the minimum.
+
+```{r plot-inv}
+#| out-width: "78%"
+#| fig-align: center
+knitr::include_graphics("outputs/stage3/figures/investigation_a_bias.png")
+```
+
+\vspace{-1ex}{\small Figure 1. ARIMA mean signed error by horizon: calibration estimates with individual 95\% Newey-West intervals (registered tests, n = 34 each) and final-block means (descriptive, n = 16 each). Dashed lines: practical threshold $\pm$4.0 AUD million.}
+
+```{r t-inv}
+x <- data.frame(h = ica$horizon, n = ica$n, `Mean error` = sgn(ica$mean_signed_error, 2), `NW SE` = f2(ica$nw_se),
+                `95% CI` = sprintf("[%s, %s]", sgn(ica$ci95_low, 1), sgn(ica$ci95_high, 1)),
+                `Raw p` = f3(ica$raw_p), `Holm p` = f3(ica$holm_p), Conclusion = ica$conclusion,
+                `Final n` = ifi$n, `Final mean` = sgn(ifi$mean_signed_error, 2), check.names = FALSE)
+tex(x, "rrrrlrrlrr", size = "\\footnotesize", caption = "Table 4. Registered calibration tests (left) and final descriptive check (right). Individual 95\\% Newey-West intervals, not familywise-adjusted. No p-values for the final block.")
+```
+
+No horizon showed meaningful bias in calibration. The estimates were small and positive (slight underforecasting, `r sgn(ica$mean_signed_error[1], 2)` to `r sgn(ica$mean_signed_error[3], 2)`), every Holm-adjusted p-value was `r f3(min(ica$holm_p))`, and every interval contains both zero and parts of the ±4.0 band, so the data cannot rule out a bias of practical size either. Failing to reject zero bias is not proof that the model is unbiased. In the final block the direction reversed: the challenger overforecast at every horizon (`r sgn(ifi$mean_signed_error[1], 2)`, `r sgn(ifi$mean_signed_error[2], 2)`, `r sgn(ifi$mean_signed_error[3], 2)`), growing with the horizon, and the h = 3 mean passed the 4.0 threshold. This is a description of 16 overlapping errors, not a test, and a low mean bias does not mean low error (final h = 1 MAE was `r f2(h1("arima_logdiff", "MAE"))`).
+
+**What it means for the planner.** At the action lead the final bias (`r sgn(ifi$mean_signed_error[1], 1)` AUD million) was below the practical threshold, but it points the dangerous way: overforecasting pushes forecasts above the warning line and can hide shortfalls, and three of the five final shortfalls were missed (April 2018 by about 45 AUD million). The longer horizons, used for planning but not for the warning, overforecast more. Decision implication: the investigation gives no reason to correct the one-month forecast, but the sign change from calibration to 2018 is exactly what the bias part of the review trigger is meant to watch, and any bias correction would have to be tested on data after December 2018.
+
+# Cost sensitivity, structure and limitations
+
+**Cost sensitivity.** The costs are planning assumptions (a missed shortfall leaves about AUD 750,000 of stock marked down 20%; a false alarm loses about AUD 40,000 of margin and AUD 20,000 of early promotion), not observed losses. The frozen rule's position depends on that ratio: it was the best policy in calibration at r = 1.25 and 2.5, and in the final block it was second at r = 1.25 and second-to-last at r = 2.5 and r = 5 (Appendix D). Always flag, which means a standing 10% budget cut, is cheapest whenever misses are expensive enough; never flag is cheapest when they are not. A better estimate of what a missed shortfall costs the chain would settle more than any further model tuning, and the review should start there.
+
+**Structure finding (Stage 1).** PCA of 28 annual profiles (1983-2010), each divided by its own annual mean, put 34.1% of the shape variance in PC1 and 21.8% in PC2 (55.8% together); December stayed near 1.5 times the annual mean while January rose from about 0.82 to 0.93. Neither component met our stability rule (absolute cosine at least 0.90 in both refits): dropping 1983-1989 gave 0.76 and 0.77, dropping 2001-2007 gave 0.99 and 0.98, and part of the instability is rotation between two components of similar size. Because the seasonal shape was not fixed, we modelled year-over-year log growth, z(t) = log Turnover(t) − log Turnover(t − 12), which also states the shortfall rule directly as z(t) < log 1.02. Appendix F has the figures.
+
+**Limitations.** The final block has only 16 one-month decisions and 16 errors per horizon, with overlapping forecast paths, so every comparison here is fragile; one decision moves a policy's cost by 1 to 2.5 units. The Newey-West tests rest on 34 dependent errors and are approximate. Turnover is a statewide planning signal, not the chain's sales, and we assumed each month is known when it closes, which is earlier than the real ABS release. The ARIMA order is re-selected at every origin, so "the challenger" is a procedure. Finally, 2018 may differ from 2014-2017 in ways a three-year calibration block cannot show.
+
+**Next steps.** (1) Run the review now: confirm the miss cost with the buying team and check the 2018 overforecasting. (2) Keep scoring the frozen rule against always flag on every new month after December 2018 with the trigger above. (3) Treat any alternative (a lower-bound rule, a bias correction, a different cost ratio) as a proposal to be evaluated on that new data, not as a result of this memo. Detailed evidence: Appendices A-I.
+
+\label{memoend}
+\newpage
+
+# Appendix A. Data and evaluation design
+
+**Data.** `tsibbledata::aus_retail` (ABS 8501.0, table 11): New South Wales, Clothing retailing, Series ID A3349399C, monthly turnover in AUD millions, Apr 1982 to Dec 2018 (441 months, no gaps or duplicates). `data/nsw_clothing_retail.csv` holds this series; its 441 values are identical to the course copy of `aus_retail`. Information rule: each month is treated as known when it closes (an assumption; real releases are later). At origin o only months up to o are used.
+
+```{r t-split}
+x <- data.frame(Block = c("Initial training", "Selection", "Calibration", "Final"),
+                Dates = c("Apr 1982 - Jun 2011", "Jul 2011 - Jun 2014", "Jul 2014 - Jun 2017", "Jul 2017 - Dec 2018"),
+                Months = c(351, 36, 36, 18),
+                `Eligible origins` = c("", "34 (Jun 2011 - Mar 2014)", "34 (Jun 2014 - Mar 2017)", "16 (Jun 2017 - Sep 2018)"),
+                `h = 1 decisions` = c("", "34", "34", "16 (Jul 2017 - Oct 2018)"), check.names = FALSE)
+tex(x, "llrll", caption = "Table A1. Frozen chronological split. An origin is eligible only if all three targets fall in the block.")
+```
+
+The Stage 1 report used a preliminary split (training to Dec 2010, selection 2011-2013, calibration 2014-2015, test 2016-2018). Stage 2 replaced it with the assignment's dates above, because a 24-month calibration block gives only 22 origins, below the 30 Investigation A needs; no turnover after Dec 2010 was used in Stage 1. Stage 1 training had 120 shortfalls in 333 eligible months (36.0%); the Stage 2 initial training block has 123 in 339 (36.3%). The final block has `r E` shortfalls in `r N` one-month decisions (`r sprintf("%.1f%%", 100 * E / N)`). November and December 2018 appear only as h = 2 and h = 3 targets.
+
+**Freeze verification.** The annotated tag `freeze` points to commit 1f6d517 (merge of the protocol approval, 6 Dec 2026, 19:01 EST; tagged 19:09 EST, before the 7 Dec deadline). The Investigation A registration commit 4507b39 (6 Dec, 16:58 EST; merged on GitHub at 17:03) is an ancestor of the freeze. Calibration outputs first appear in commit c62b1c3 (17:53 EST), which descends from the registration; no earlier commit contains any calibration output, and the Stage 2 calibration command refuses to run until the registration is committed. The registration file is unchanged from 4507b39 to the freeze. Git ancestry cannot prove that nobody looked at calibration errors outside the repository; these records are the evidence we have. `Rscript run_stage3.R preflight` repeats all checks (`outputs/stage3/tables/preflight_checks.csv`): 67 of 67 passed, including byte-identical protocol, registration, Stage 1 PDF, data, Stage 2 code and frozen outputs.
+
+# Appendix B. Forecast methodology and accuracy
+
+**Finalists.** Seasonal naive: Forecast(o + h) = Turnover(o + h − 12), `forecast::snaive` with 90% intervals. ARIMA on seasonal log growth: z(t) = log Turnover(t) − log Turnover(t − 12); `forecast::auto.arima(z, d = NA, max.d = 1, D = 0, max.D = 0, seasonal = TRUE, max.p = 5, max.q = 5, max.P = 2, max.Q = 2, ic = "aicc", stepwise = TRUE, approximation = FALSE, allowdrift = TRUE, allowmean = TRUE)`, frequency 12. The seasonal difference is applied once, when z is built. Reconstruction: Forecast(o + h) = Turnover(o + h − 12) × exp(ẑ(o + h)), the conditional median; interval endpoints are converted the same way. Update rule: expanding window from Apr 1982, refit and order re-selection at each origin using `load_series_stage3(origin)`, which drops all later months. Outcomes are attached only after all 96 forecasts exist.
+
+```{r t-byh}
+x <- data.frame(Model = lab[byh$model], h = byh$horizon, n = byh$n, MAE = f2(byh$MAE), RMSE = f2(byh$RMSE),
+                `Mean error` = f2(byh$mean_signed_error),
+                `Selection MAE` = f2(selm$MAE[match(paste(byh$model, byh$horizon), paste(selm$model, selm$horizon))]),
+                `Selection RMSE` = f2(selm$RMSE[match(paste(byh$model, byh$horizon), paste(selm$model, selm$horizon))]),
+                check.names = FALSE)
+tex(x, "lrrrrrrr", caption = "Table B1. Final accuracy by horizon (AUD millions), with Stage 2 selection results (Jul 2011 - Jun 2014, n = 34) as context. Selection also included ETS on log growth (h = 1 MAE 15.28).")
+```
+
+```{r plot-fc}
+#| out-width: "100%"
+knitr::include_graphics("outputs/stage3/figures/final_forecasts.png")
+```
+
+*Figure B1.* Final forecasts against actual turnover, one panel per horizon (each line joins forecasts with the same lead made at different origins). Figure B2 below: final MAE and RMSE by horizon.
+
+```{r plot-acc}
+#| out-width: "85%"
+#| fig-align: center
+knitr::include_graphics("outputs/stage3/figures/final_accuracy.png")
+```
+
+```{r t-diag}
+ord <- T3("final_arima_orders.csv"); ac <- T3("final_error_acf.csv")
+x <- data.frame(Model = lab[ac$model], h = ac$horizon, n = ac$n, `ACF lag 1` = f2(ac$acf_lag1), `ACF lag 2` = f2(ac$acf_lag2),
+                `Band` = sprintf("$\\pm$%.2f", ac$band_95), check.names = FALSE)
+tex(x, "lrrrrr", caption = sprintf("Table B2. Diagnostics: autocorrelation of the 16 final errors (descriptive; rough 95%% band). Fitted ARIMA order at all %d final origins: %s.", sum(ord$n_origins), paste(ord$fitted_spec, collapse = "; ")))
+```
+
+No error autocorrelation in the final block lies outside the rough band; with 16 errors this check has little power.
+
+# Appendix C. Prediction intervals
+
+Model-based 90% intervals come from each refitted model (`level = 90`); ARIMA endpoints for z are converted with Turnover(o + h − 12) × exp(·). Empirical 90% intervals are point ± q, where q is the k-th smallest of the n = 34 calibration absolute errors, k = ceiling(0.90 × 35) = 32, one radius per finalist and horizon, frozen at the tag and not recalculated:
+
+```{r t-rad}
+rad <- rad[order(match(rad$model, names(lab)), rad$horizon), ]
+x <- data.frame(Model = lab[rad$model], h = rad$horizon, n = rad$n, k = rad$k, `q (AUD million)` = f2(rad$empirical_radius_q),
+                `q full precision` = formatC(rad$empirical_radius_q, format = "f", digits = 6), check.names = FALSE)
+tex(x, "lrrrrr", caption = "Table C1. Frozen empirical radii (outputs/tables/empirical_radii.csv at the freeze).")
+```
+
+Coverage counts an outcome as covered when lower ≤ actual ≤ upper. Width = upper − lower. Winkler score (alpha = 0.10): width if covered; width + 20 × (lower − actual) below; width + 20 × (actual − upper) above. Worked check (independently recomputed): ARIMA, origin Mar 2018, h = 1, model-based interval [478.3, 567.0], actual 475.4. Width `r f2(fc$upper_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1] - fc$lower_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1])`; the actual is `r f2(fc$lower_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1] - 475.4)` below the lower bound, so the score is `r f2(fc$upper_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1] - fc$lower_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1])` + 20 × `r f2(fc$lower_model_90[fc$model == "arima_logdiff" & fc$origin == "2018-03" & fc$horizon == 1] - 475.4)` = `r f2(T3("final_interval_records.csv")$winkler_score[with(T3("final_interval_records.csv"), model == "arima_logdiff" & interval_method == "model_based" & origin == "2018-03" & horizon == 1)])`. Synthetic checks in the tests: actual 100 in [90, 110] scores 20; 85 or 115 scores 120.
+
+```{r t-ih}
+x <- data.frame(Model = lab[ih$model], Interval = mlab[ih$interval_method], h = ih$horizon,
+                `Covered / total` = sprintf("%d / %d", ih$covered, ih$total), Coverage = sprintf("%.1f%%", 100 * ih$coverage),
+                `Below / above` = sprintf("%d / %d", ih$below, ih$above),
+                `Mean width` = f1(ih$mean_width), `Mean Winkler` = f1(ih$mean_winkler), check.names = FALSE)
+tex(x, "llrrrrrr", caption = "Table C2. Final interval evaluation by horizon (16 intervals per row). Pooled table: Table 3 in the memo.")
+```
+
+```{r plot-int}
+#| out-width: "100%"
+knitr::include_graphics("outputs/stage3/figures/final_intervals.png")
+```
+
+*Figure C1.* One-month forecasts with both interval types for each finalist. Seasonal-naive model-based widths do not change with h (each forecast repeats one past value). No actual lies within 1.6 AUD million of any interval bound, so rounding the radii to two decimals would not change any coverage count.
+
+# Appendix D. Decision replay
+
+Shortfall in target month t: Turnover(t) < 1.02 × Turnover(t − 12), strictly. Decision costs: Cost(r) = r × misses + false alarms in units of one false alarm (AUD 60,000); AUD cost = 150,000 × misses + 60,000 × false alarms. Bound policies use the model-based lower 90% endpoint.
+
+```{r t-both}
+cv <- T3("policy_costs_calibration_vs_final.csv")
+x <- data.frame(Block = ifelse(cv$block == "calibration", sprintf("Calibration (N = %d, E = %d)", cv$N, cv$E), sprintf("Final (N = %d, E = %d)", cv$N, cv$E)),
+                Policy = cv$policy, Misses = cv$misses, `False alarms` = cv$false_alarms,
+                `r = 1.25` = f2(cv$`cost_r_1.25`), `r = 2.5` = f2(cv$`cost_r_2.50`), `r = 5` = f2(cv$`cost_r_5.00`),
+                `AUD at r = 2.5` = formatC(150000 * cv$misses + 60000 * cv$false_alarms, format = "d", big.mark = ","), check.names = FALSE)
+x$Block[duplicated(x$Block)] <- ""
+tex(x, "llrrrrrr", caption = "Table D1. Six-policy replay in the calibration block (frozen, Stage 2) and the final block.")
+```
+
+Checks: always flag has 0 misses and N − E = `r N - E` false alarms, cost `r N - E` at every r; never flag has E = `r E` misses and cost r × `r E` (`r f2(1.25 * E)`, `r f2(2.5 * E)`, `r f2(5 * E)`). Seasonal naive's point forecast equals last year's value, which is always below 1.02 times itself, so its point rule flags every month; its lower bound is lower still. The ARIMA lower-bound rule also flagged every final month (as in calibration). Frozen rule versus always flag: `r paste(sprintf("r = %s: %s vs %s, saving %s units (%s, %s%%)", c("1.25", "2.5", "5"), f2(cmp$frozen_cost), f2(cmp$baseline_cost), f2(cmp$saving_cost_units), aud(cmp$saving_aud), f1(cmp$saving_percent)), collapse = "; ")`. Negative savings mean the frozen rule cost more. Rankings with ties (frozen tie-break: cost, fewer misses, simpler policy) are in `final_policy_rankings.csv`.
+
+```{r t-dated}
+x <- data.frame(Origin = mon(cp$origin), Target = mon(cp$target_month), `Last year` = f1(cp$previous_year_turnover),
+                Threshold = f3(cp$threshold), `ARIMA point` = f2(cp$point_forecast), Flag = ifelse(cp$flag, "yes", "no"),
+                Actual = f1(cp$actual), Shortfall = ifelse(cp$actual_event, "yes", "no"),
+                Outcome = ifelse(cp$true_positive, "true positive", ifelse(cp$miss, "miss", ifelse(cp$false_alarm, "false alarm", "true negative"))),
+                `Cost r = 2.5` = f1(cp$cost_r), check.names = FALSE)
+tex(x, "llrrrlrlll", size = "\\footnotesize", caption = "Table D2. Every dated decision of the frozen Challenger / point rule (h = 1, AUD millions).")
+```
+
+Dated example (Jun 2017 origin): turnover to Jun 2017 is known; last July was `r f1(cp$previous_year_turnover[1])`, so the threshold is 1.02 × `r f1(cp$previous_year_turnover[1])` = `r f3(cp$threshold[1])`. The ARIMA forecast for Jul 2017 was `r f2(cp$point_forecast[1])`, above the threshold, so no warning; July turned out at `r f1(cp$actual[1])`, not a shortfall: a true negative at zero cost.
+
+```{r plot-cost}
+#| out-width: "90%"
+#| fig-align: center
+knitr::include_graphics("outputs/stage3/figures/final_policy_costs.png")
+```
+
+# Appendix E. Investigation A
+
+Registration: `investigation_a_registration.md`, commit 4507b39d8900200294511037fc97e2e6aae9790a (6 Dec 2026), approved by all three members, unchanged since. Hypotheses H1-H3: mean signed error of the ARIMA challenger = 0 at h = 1, 2, 3 (two-sided). Signed error e(o, h) = Actual(o + h) − Forecast(o + h | o), AUD millions; positive means underforecasting. Practical threshold delta = 4.0 AUD million (justified on selection data only: the 2% margin averaged 7.1-7.2 AUD million and mean selection turnover was 393.3). Test: `lm(error ~ 1)` on errors ordered by origin; `sandwich::NeweyWest(fit, lag = 2, prewhite = FALSE, adjust = TRUE)`; `lmtest::coeftest(fit, vcov. = V, df = n − 1)`; Holm over the three raw p-values; familywise alpha 0.05.
+
+```{r t-ica}
+x <- data.frame(H = ica$hypothesis, h = ica$horizon, n = ica$n, df = ica$df, Origins = sprintf("%s - %s", mon(ica$first_origin), mon(ica$last_origin)),
+                Mean = f3(ica$mean_signed_error), Direction = ica$direction, `NW SE` = f3(ica$nw_se), t = f3(ica$t_stat),
+                `Raw p` = f3(ica$raw_p), `Holm p` = f3(ica$holm_p),
+                `95% CI` = sprintf("[%s, %s]", f2(ica$ci95_low), f2(ica$ci95_high)), check.names = FALSE)
+tex(x, "lrrrlrlrrrrl", size = "\\footnotesize", caption = "Table E1. Registered calibration tests (individual 95\\% intervals, not simultaneous).")
+x <- data.frame(h = ica$horizon, `Holm p < 0.05` = ifelse(ica$statistically_established, "yes", "no"),
+                `|mean| >= 4.0` = ifelse(ica$practically_important, "yes", "no"), Conclusion = ica$conclusion, check.names = FALSE)
+tex(x, "rlll", caption = "Table E2. Registered interpretation rule applied to each hypothesis.")
+cmpi <- T3("investigation_a_comparison.csv")
+x <- data.frame(h = ifi$horizon, `Calibration mean` = f2(ica$mean_signed_error), `Final n` = ifi$n,
+                `Final mean` = f2(ifi$mean_signed_error), `Final SD` = f2(ifi$sd_signed_error),
+                `Errors > 0 / < 0` = sprintf("%d / %d", ifi$n_positive, ifi$n_negative), `Final direction` = ifi$direction,
+                `|final| >= 4.0` = ifelse(ifi$abs_mean_at_least_delta, "yes", "no"), Pattern = cmpi$pattern, check.names = FALSE)
+tex(x, "rrrrrrlll", size = "\\footnotesize", caption = "Table E3. Final-date check (descriptive; n = 16 < 30, so not tested; origins Jun 2017 - Sep 2018).")
+```
+
+Limitations of the investigation: 34 errors per hypothesis give limited power, and a bias of 4.0 could go undetected (the interval half-widths are 5-7 AUD million); the three horizons share origins and target months, so the tests are dependent (Holm controls the familywise rate without assuming independence, but only if each p-value is valid); Newey-West with lag 2 on 34 points is a small-sample approximation; ARIMA orders change across origins (in the final block they did not); the final check has 16 overlapping errors per horizon and cannot separate a lasting bias from a one-year episode.
+
+# Appendix F. Original structure exploration (Stage 1)
+
+```{r t-pca}
+pcs <- T2("stage1_pca_summary.csv"); st <- T2("stage1_pca_stability.csv")
+g <- function(k) pcs$value[pcs$quantity == k]
+x <- data.frame(Quantity = c("Raw-volume PC1 variance", "Shape PC1 variance", "Shape PC2 variance", "Shape PC1 + PC2 (as reported)",
+                             "December ratio 1983-89 / 1990-99 / 2000-10", "January ratio 1983-89 / 1990-2010"),
+                Value = c(sprintf("%.1f%%", 100 * g("raw_pc1_var_explained")), sprintf("%.1f%%", 100 * g("shape_pc1_var_explained")),
+                          sprintf("%.1f%%", 100 * g("shape_pc2_var_explained")), "55.8%",
+                          paste(f2(c(g("dec_ratio_1983_1989"), g("dec_ratio_1990_1999"), g("dec_ratio_2000_2010"))), collapse = " / "),
+                          paste(f2(c(g("jan_ratio_1983_1989"), g("jan_ratio_1990_2010"))), collapse = " / ")))
+tex(x, "lr", caption = "Table F1. PCA of 28 annual profiles (1983-2010), each divided by its annual mean, columns centred, not scaled.")
+x <- data.frame(`Years removed` = st$years_removed, `Years left` = st$years_left, `PC1 |cos|` = f2(st$pc1_abs_cos),
+                `PC2 |cos|` = f2(st$pc2_abs_cos), `Refit PC1 vs full PC2` = f2(st$refit_pc1_vs_full_pc2),
+                `Sq. cos with PC1-PC2 plane (refit PC1 / PC2)` = sprintf("%s / %s", f2(st$refit_pc1_sq_cos_plane), f2(st$refit_pc2_sq_cos_plane)),
+                check.names = FALSE)
+tex(x, "lrrrrr", size = "\\footnotesize", caption = "Table F2. Stability check (rule fixed in advance: |cos| $\\geq$ 0.90 in both refits). Neither component passes.")
+```
+
+```{r plot-pca}
+#| out-width: "100%"
+knitr::include_graphics("outputs/figures/pca_stability.png")
+```
+
+*Figure F1.* Reproduced Stage 1 PCA loadings and stability refits (training data only). The instability after dropping 1983-1989 is partly rotation between two components of similar size. Modelling consequence: forecast year-over-year log growth z(t) rather than fixed month effects; the shortfall rule is z(t) < log 1.02 ≈ 0.0198.
+
+# Appendix G. Reproducibility and verification
+
+```{r t-env}
+si <- readLines("outputs/stage3/sessionInfo.txt")
+rv <- si[1]
+qv <- tryCatch(system2("quarto", "--version", stdout = TRUE), error = function(e) "unknown")
+vr <- T3("verification_results.csv")
+tests <- as.data.frame.matrix(table(vr$suite, vr$status))
+envc <- if (file.exists("outputs/stage3/tables/environment_check.csv")) T3("environment_check.csv") else NULL
+```
+
+Evaluation run: `r rv`; `r sub("^Packages: ", "", grep("^Packages", readLines("outputs/stage3/evaluation_manifest.txt"), value = TRUE))`; memo rendered with Quarto `r qv[1]`. The Stage 2 freeze was run with R 4.6.1 (same forecast 9.0.2, sandwich 3.1-3, lmtest 0.9-40). `r if (!is.null(envc)) sprintf("Environment check (Rscript run_stage3.R envcheck, development data only): %s calibration records matched, fitted ARIMA orders identical = %s, largest point-forecast difference %s AUD million, largest radius difference %s.", envc$value[1], envc$value[2], envc$value[3], envc$value[5]) else "Environment check not yet saved."` No final decision or interval was within 1.1 AUD million of its threshold or bound, so differences of that size cannot change any result. Evaluation manifest: `outputs/stage3/evaluation_manifest.txt` (single scored run, 10 Dec 2026).
+
+Reproduction commands (from the repository root, after installing R with `forecast`, `sandwich`, `lmtest`, `knitr`, `rmarkdown`, and Quarto with a LaTeX engine):
+
+```
+Rscript run_stage3.R preflight              # freeze and settings checks
+Rscript run_stage3.R evaluate --reproduce   # optional: re-run and compare with saved results
+Rscript run_stage3.R verify                 # all tests
+quarto render MSA_Memo.qmd --to pdf         # this memo, from saved outputs
+Rscript issue_forecast.R --origin 2017-06   # forecast and action at a supplied origin
+```
+
+Test summary (`outputs/stage3/tables/verification_results.csv`): `r paste(sprintf("%s: %s", rownames(tests), apply(tests, 1, function(r) paste(sprintf("%d %s", r, names(r)), collapse = ", "))), collapse = "; ")`.
+
+**Clean-clone reproduction and output reviews** (completed and signed by team members; reproduced here from `docs/stage3/`):
+
+```{r inc-repro}
+md_table <- function(file, start = NULL) {
+  md <- readLines(file, encoding = "UTF-8", warn = FALSE)
+  if (!is.null(start)) md <- md[which(md == start):length(md)]
+  rows <- md[grepl("^\\|", md)]
+  rows <- rows[!grepl("^\\|[-:| ]+\\|$", rows)]
+  cells <- lapply(rows, function(r) {
+    r <- gsub("\\\\\\|", "<bar>", r)
+    x <- trimws(strsplit(sub("^\\|", "", sub("\\|$", "", r)), "\\|")[[1]])
+    gsub("<bar>", "|", gsub("`", "", x))
+  })
+  hdr <- cells[[1]]
+  df <- as.data.frame(do.call(rbind, lapply(cells[-1], function(x) x[seq_along(hdr)])), stringsAsFactors = FALSE)
+  names(df) <- hdr
+  df[is.na(df)] <- ""
+  df
+}
+rv <- md_table("docs/stage3/reproduction_verification.md")
+tex(rv, "p{5cm}p{9cm}", size = "\\footnotesize", caption = "Table G1. Clean-clone reproduction record (docs/stage3/reproduction_verification.md).")
+orv <- md_table("docs/stage3/output_reviews.md")
+tex(orv[, c("Reviewer", "Output reviewed (author)", "Check to do", "What was done", "Result", "Date", "Signature")],
+    ">{\\raggedright\\arraybackslash}p{1.6cm}>{\\raggedright\\arraybackslash}p{3.2cm}>{\\raggedright\\arraybackslash}p{4.6cm}>{\\raggedright\\arraybackslash}p{2.2cm}>{\\raggedright\\arraybackslash}p{1.4cm}p{1cm}p{1.4cm}",
+    size = "\\scriptsize", caption = "Table G2. Output reviews: each member reviews one teammate output (docs/stage3/output_reviews.md).")
+```
+
+# Appendix H. Decision log, contributions and required statements
+
+Stage 3 entries of `decision_log.md` (the Stage 1 and Stage 2 entries are preserved in the file):
+
+```{r inc-log}
+md <- readLines("decision_log.md", encoding = "UTF-8", warn = FALSE)
+body <- md[(which(md == "## Stage 3 decisions") + 1):length(md)]
+body <- ifelse(grepl("^### ", body), paste0("**", sub("^### ", "", body), "**"), body)
+knitr::asis_output(paste(c("", body, ""), collapse = "\n"))
+```
+
+**Contributions (Stage 3).** Planned split of about one third each; the verification, commit/PR and signature columns are filled in by each member (`CONTRIBUTIONS.md`).
+
+```{r inc-contrib}
+ct <- md_table("CONTRIBUTIONS.md", start = "## Stage 3")
+ct1 <- ct[seq_len(3), ]
+tex(ct1[, c("Member", "Technical work", "Authored outputs", "Reviews (teammate output)", "Verification performed", "Commit/PR")],
+    ">{\\raggedright\\arraybackslash}p{1.5cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{5.6cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{1.6cm}p{1.2cm}",
+    size = "\\scriptsize", caption = "Table H1. Stage 3 work split, authored and reviewed outputs.")
+sg <- md_table("CONTRIBUTIONS.md", start = "### Stage 3 signed acknowledgments")
+tex(sg, ">{\\raggedright\\arraybackslash}p{2.6cm}p{2cm}p{2cm}p{1.8cm}p{2.2cm}p{2.6cm}p{1.4cm}", size = "\\footnotesize",
+    caption = "Table H2. Signed acknowledgments (each member signs only for themselves).")
+```
+
+```{r inc-ai}
+knitr::asis_output(paste(c("", readLines("docs/stage3/ai_use_statement.md", encoding = "UTF-8", warn = FALSE), ""), collapse = "\n"))
+```
+
+# Appendix I. References
+
+- Australian Bureau of Statistics, Retail Trade, Australia (cat. 8501.0, table 11), via `tsibbledata::aus_retail`: <https://tsibbledata.tidyverts.org/reference/aus_retail.html>
+- Team MSA (2026). Stage 1 report, `MSA_Stage1.pdf`; frozen protocol `protocol.md` and Investigation A registration `investigation_a_registration.md` (tag `freeze`, commit 1f6d517; registration commit 4507b39), <https://github.com/manikkashikar/EAS509_STATS-GROUP-PROJECT>
+- Hyndman, R. J., et al. `forecast`: Forecasting functions for time series and linear models (`snaive`, `auto.arima`): <https://pkg.robjhyndman.com/forecast/>
+- Zeileis, A., et al. `sandwich::NeweyWest`: <https://sandwich.r-forge.r-project.org/reference/NeweyWest.html>; Zeileis, A. and Hothorn, T. `lmtest::coeftest`.
+- R Core Team. `p.adjust` (Holm adjustment): <https://stat.ethz.ch/R-manual/R-devel/library/stats/html/p.adjust.html>
+- Winkler, R. L. (1972). A decision-theoretic approach to interval estimation. *Journal of the American Statistical Association*, 67(337), 187-191.

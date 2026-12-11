@@ -1,0 +1,7 @@
+"model","label","horizon","n","MAE","RMSE","mean_signed_error"
+"seasonal_naive","Seasonal naive",1,16,19.28125,21.2885385830028,14.93125
+"seasonal_naive","Seasonal naive",2,16,18.91875,21.1089880145875,14.56875
+"seasonal_naive","Seasonal naive",3,16,17.65625,20.3786499798196,13.30625
+"arima_logdiff","ARIMA on seasonal log growth",1,16,15.3109606094793,19.7796493641591,-2.89096055908452
+"arima_logdiff","ARIMA on seasonal log growth",2,16,13.6605984132645,19.1262876539864,-3.65278276149698
+"arima_logdiff","ARIMA on seasonal log growth",3,16,13.194350723041,18.5345967517516,-5.23554295886672

@@ -1,0 +1,4 @@
+"cost_ratio","frozen_policy","frozen_misses","frozen_false_alarms","frozen_cost","baseline_policy","baseline_misses","baseline_false_alarms","baseline_cost","saving_cost_units","saving_aud","saving_percent","frozen_aud","baseline_aud"
+1.25,"Challenger / point",3,4,7.75,"Always flag",0,11,11,3.25,195000,29.5454545454545,465000,660000
+2.5,"Challenger / point",3,4,11.5,"Always flag",0,11,11,-0.5,-30000,-4.54545454545455,690000,660000
+5,"Challenger / point",3,4,19,"Always flag",0,11,11,-8,-480000,-72.7272727272727,1140000,660000

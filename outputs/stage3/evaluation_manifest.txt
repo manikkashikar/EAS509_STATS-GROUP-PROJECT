@@ -1,0 +1,52 @@
+Project: EAS 509 Project 2, Stage 3 (Evaluate and Report)
+Team: MSA (Manik Kashikar, Sankeerth Reddy Eadara, Anvesh Sadam)
+Series: NSW Clothing retailing, A3349399C, monthly turnover, AUD millions
+Evaluation started: 2026-12-10 00:38:20 UTC
+Evaluation finished: 2026-12-10 00:46:33 UTC
+Freeze tag: freeze -> commit 1f6d5173d3578a20cba9350c49302619888ec2d5
+Investigation A registration commit: 4507b39d8900200294511037fc97e2e6aae9790a
+Working tree HEAD at run time: 1f6d5173d3578a20cba9350c49302619888ec2d5 (plus 9 uncommitted Stage 3 paths; md5 of the Stage 3 source below)
+Protocol version: 1.0 (protocol.md at the freeze commit, unchanged)
+Final block: Jul 2017 - Dec 2018 (18 months); eligible origins Jun 2017 - Sep 2018 (16); horizons 1-3
+Finalists: seasonal naive; ARIMA on seasonal log growth (arima_logdiff)
+Selected frozen policy: Challenger / point (flag if ARIMA h = 1 point < 1.02 x same month last year)
+Empirical radius source: outputs/tables/empirical_radii.csv as committed at the freeze (full precision)
+R version: R version 4.3.3 (2024-02-29)
+Packages: forecast 9.0.2; sandwich 3.1.3; lmtest 0.9.40; urca 1.3.3; fracdiff 1.5.3
+Input data md5: 48c2900930e68996510f7e1ecceb0832 (data/nsw_clothing_retail.csv)
+Execution command: Rscript run_stage3.R evaluate
+Evaluation status: completed (first and only scored evaluation; later runs use --reproduce)
+Post-freeze corrections to frozen code or settings: none
+Stage 3 source md5:
+  e45a9c2f992b34b16ccd36d08406b154  R/stage3/01_final_data.R
+  48ff5c7c2506d59cf93c92e97067c3f7  R/stage3/02_final_replay.R
+  7a1e7fd3d38fb3628ad734c190702d69  R/stage3/03_policy_comparison.R
+  e34304163381d65afb1669ad4ca821c9  R/stage3/04_final_forecasts.R
+  265573f7d491f0031d49a632321c7114  R/stage3/05_final_accuracy.R
+  47b0ab917e499f36209897e31589153e  R/stage3/06_interval_evaluation.R
+  774748d42465eaba292daf3d16c42583  R/stage3/07_final_diagnostics.R
+  92ea39f4addb0e83a42e707c845d3432  R/stage3/08_investigation_calibration.R
+  5328ae32061b622872d793e40996e174  R/stage3/09_investigation_final.R
+  954390ba34d6a49f62af867090bb8611  R/stage3/10_investigation_figure.R
+  aa8b9ce66d882c073ac236c48229e7ab  R/stage3/11_issue_forecast.R
+  ac0ed75469ec02261b58afb1a956ba31  run_stage3.R
+Output files:
+  outputs/stage3/tables/final_accuracy.csv
+  outputs/stage3/tables/final_arima_orders.csv
+  outputs/stage3/tables/final_decisions.csv
+  outputs/stage3/tables/final_error_acf.csv
+  outputs/stage3/tables/final_forecasts.csv
+  outputs/stage3/tables/final_horizon_accuracy.csv
+  outputs/stage3/tables/final_interval_by_horizon.csv
+  outputs/stage3/tables/final_interval_records.csv
+  outputs/stage3/tables/final_interval_summary.csv
+  outputs/stage3/tables/final_policy_costs.csv
+  outputs/stage3/tables/final_policy_rankings.csv
+  outputs/stage3/tables/frozen_policy_comparison.csv
+  outputs/stage3/tables/policy_costs_calibration_vs_final.csv
+  outputs/stage3/tables/preflight_checks.csv
+  outputs/stage3/tables/verification_results.csv
+  outputs/stage3/figures/final_accuracy.png
+  outputs/stage3/figures/final_forecasts.png
+  outputs/stage3/figures/final_intervals.png
+  outputs/stage3/figures/final_policy_costs.png

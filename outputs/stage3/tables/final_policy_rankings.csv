@@ -1,0 +1,19 @@
+"cost_ratio","rank","policy","cost","misses","false_alarms","tied_on_cost_with","lowest_cost"
+1.25,1,"Never flag",6.25,5,0,"",TRUE
+1.25,2,"Challenger / point",7.75,3,4,"",FALSE
+1.25,3,"Always flag",11,0,11,"Seasonal naive / point; Seasonal naive / lower; Challenger / lower",FALSE
+1.25,4,"Seasonal naive / point",11,0,11,"Always flag; Seasonal naive / lower; Challenger / lower",FALSE
+1.25,5,"Seasonal naive / lower",11,0,11,"Always flag; Seasonal naive / point; Challenger / lower",FALSE
+1.25,6,"Challenger / lower",11,0,11,"Always flag; Seasonal naive / point; Seasonal naive / lower",FALSE
+2.5,1,"Always flag",11,0,11,"Seasonal naive / point; Seasonal naive / lower; Challenger / lower",TRUE
+2.5,2,"Seasonal naive / point",11,0,11,"Always flag; Seasonal naive / lower; Challenger / lower",TRUE
+2.5,3,"Seasonal naive / lower",11,0,11,"Always flag; Seasonal naive / point; Challenger / lower",TRUE
+2.5,4,"Challenger / lower",11,0,11,"Always flag; Seasonal naive / point; Seasonal naive / lower",TRUE
+2.5,5,"Challenger / point",11.5,3,4,"",FALSE
+2.5,6,"Never flag",12.5,5,0,"",FALSE
+5,1,"Always flag",11,0,11,"Seasonal naive / point; Seasonal naive / lower; Challenger / lower",TRUE
+5,2,"Seasonal naive / point",11,0,11,"Always flag; Seasonal naive / lower; Challenger / lower",TRUE
+5,3,"Seasonal naive / lower",11,0,11,"Always flag; Seasonal naive / point; Challenger / lower",TRUE
+5,4,"Challenger / lower",11,0,11,"Always flag; Seasonal naive / point; Seasonal naive / lower",TRUE
+5,5,"Challenger / point",19,3,4,"",FALSE
+5,6,"Never flag",25,5,0,"",FALSE

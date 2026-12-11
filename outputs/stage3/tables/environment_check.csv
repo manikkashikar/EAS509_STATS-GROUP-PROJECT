@@ -1,0 +1,8 @@
+"check","value","pass"
+"calibration records matched","204 of 204",TRUE
+"fitted ARIMA orders identical","TRUE",TRUE
+"max |point forecast difference| (AUD M)","5.27e-06",TRUE
+"max |model-based bound difference| (AUD M)","7.59e-06",TRUE
+"max |empirical radius difference| (AUD M)","5.12e-08",TRUE
+"R version","4.3.3",TRUE
+"packages","forecast 9.0.2; sandwich 3.1.3; lmtest 0.9.40; urca 1.3.3; fracdiff 1.5.3",TRUE

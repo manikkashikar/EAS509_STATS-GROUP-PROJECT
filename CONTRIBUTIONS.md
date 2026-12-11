@@ -22,12 +22,3 @@ Planned split (about one third each). The "Verification performed", "Commit/PR" 
 
 Shared: `run_stage3.R`, `README.md`, `decision_log.md`, `CONTRIBUTIONS.md`, memo sections 4 and Appendix F/H. Output reviews are recorded in `docs/stage3/output_reviews.md`; the clean-clone check in `docs/stage3/reproduction_verification.md`.
 
-### Stage 3 signed acknowledgments
-
-Each member signs only for themselves, after running their part and reading the memo.
-
-| Member | I authored | I reviewed | I ran the code | I understand the implementation | Signature (typed name) | Date |
-|---|---|---|---|---|---|---|
-| Manik Kashikar | | | | | | |
-| Sankeerth Reddy Eadara | | | | | | |
-| Anvesh Sadam | | | | | | |

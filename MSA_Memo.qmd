@@ -49,7 +49,7 @@ execute:
 
 PROJECT_ROOT <- "."
 invisible(suppressWarnings(Sys.setlocale("LC_CTYPE", "C.UTF-8")))
-source("R/stage3/config.R")
+source("R/config.R")
 T3 <- function(n) utils::read.csv(file.path("outputs", "stage3", "tables", n), stringsAsFactors = FALSE, check.names = FALSE)
 T2 <- function(n) utils::read.csv(file.path("outputs", "tables", n), stringsAsFactors = FALSE, check.names = FALSE)
 need <- c("final_forecasts.csv", "final_accuracy.csv", "final_horizon_accuracy.csv", "final_interval_summary.csv",

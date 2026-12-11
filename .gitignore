@@ -3,3 +3,6 @@
 .Rproj.user/
 *.Rproj
 .DS_Store
+outputs/issued/
+MSA_Memo_files/
+MSA_Memo.tex

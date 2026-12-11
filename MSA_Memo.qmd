@@ -397,7 +397,7 @@ md_table <- function(file, start = NULL) {
 rv <- md_table("docs/stage3/reproduction_verification.md")
 tex(rv, "p{5cm}p{9cm}", size = "\\footnotesize", caption = "Table G1. Clean-clone reproduction record (docs/stage3/reproduction_verification.md).")
 orv <- md_table("docs/stage3/output_reviews.md")
-tex(orv[, c("Reviewer", "Output reviewed (author)", "Verification to perform", "What was done", "Result", "Date", "Signature")],
+tex(orv[, c("Reviewer", "Output reviewed (author)", "Check to do", "What was done", "Result", "Date", "Signature")],
     ">{\\raggedright\\arraybackslash}p{1.6cm}>{\\raggedright\\arraybackslash}p{3.2cm}>{\\raggedright\\arraybackslash}p{4.6cm}>{\\raggedright\\arraybackslash}p{2.2cm}>{\\raggedright\\arraybackslash}p{1.4cm}p{1cm}p{1.4cm}",
     size = "\\scriptsize", caption = "Table G2. Output reviews: each member reviews one teammate output (docs/stage3/output_reviews.md).")
 ```

@@ -416,8 +416,8 @@ knitr::asis_output(paste(c("", body, ""), collapse = "\n"))
 ```{r inc-contrib}
 ct <- md_table("CONTRIBUTIONS.md", start = "## Stage 3")
 ct1 <- ct[seq_len(3), ]
-tex(ct1[, c("Member", "Technical work", "Authored outputs", "Reviews (teammate output)", "Verification performed", "Commit/PR")],
-    ">{\\raggedright\\arraybackslash}p{1.5cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{5.6cm}>{\\raggedright\\arraybackslash}p{3cm}>{\\raggedright\\arraybackslash}p{1.6cm}p{1.2cm}",
+tex(ct1[, c("Member", "Technical work", "Authored outputs", "Reviews (teammate output)")],
+    ">{\\raggedright\\arraybackslash}p{1.8cm}>{\\raggedright\\arraybackslash}p{3.6cm}>{\\raggedright\\arraybackslash}p{6.6cm}>{\\raggedright\\arraybackslash}p{3.8cm}",
     size = "\\scriptsize", caption = "Table H1. Stage 3 work split, authored and reviewed outputs.")
 ```
 

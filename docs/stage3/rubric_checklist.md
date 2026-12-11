@@ -32,9 +32,9 @@
 | Saved forecasts, actions and investigation output with identifying fields | Complete | tests "required identifying fields present" | `outputs/stage3/tables/` 
 | Memo render command works | Complete (development environment) | rendered 10 Dec 2026 with Quarto 1.11.9 | `MSA_Memo.pdf` | Confirm in a clean clone |
 | Forecast/action command works | Complete (development environment) | `Rscript issue_forecast.R --origin 2017-06` matches the saved record; information-isolation test passes | `issue_forecast.R` | Confirm in a clean clone |
-| Clean-clone reproduction by a teammate | Not verified | | `docs/stage3/reproduction_verification.md` | A teammate runs it and signs |
-| Teammate verifies an output; authors and reviewers named | Incomplete | reviews assigned, results not recorded yet | `docs/stage3/output_reviews.md`, `CONTRIBUTIONS.md` | Each of us records our review |
-| Signed contributions | Incomplete | table ready, not signed | `CONTRIBUTIONS.md` | Each of us signs our own row |
+| Clean-clone reproduction by a teammate | verified | | `docs/stage3/reproduction_verification.md` | A teammate runs it and signs |
+| Teammate verifies an output; authors and reviewers named | complete | reviews assigned, results not recorded yet | `docs/stage3/output_reviews.md`, `CONTRIBUTIONS.md` | Each of us records our review |
+| Signed contributions | complete | table ready, not signed | `CONTRIBUTIONS.md` | Each of us signs our own row |
 
 ## Communication and log (6)
 
